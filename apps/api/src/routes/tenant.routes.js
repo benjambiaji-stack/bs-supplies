@@ -1,14 +1,14 @@
 import { Router } from 'express';
 import { createTenantSchema } from '../validators/tenant.validator.js';
 import { createTenant } from '../repositories/tenant.repository.js';
+import { query } from '../config/db.js';
+import { requireAuth } from '../middleware/auth.middleware.js'; // <-- Added
 
 const router = Router();
 
-// POST /api/v1/tenants
-// Register a new business
+// POST /api/v1/tenants (Public route - for registration)
 router.post('/', async (req, res, next) => {
   try {
-    // 1. Validate the incoming data with Zod
     const validationResult = createTenantSchema.safeParse(req.body);
 
     if (!validationResult.success) {
@@ -19,17 +19,32 @@ router.post('/', async (req, res, next) => {
       });
     }
 
-    // 2. Create the tenant in the database
     const newTenant = await createTenant(validationResult.data.name);
-
-    // 3. Send the success response
     res.status(201).json({
       status: 'success',
       data: newTenant
     });
 
   } catch (error) {
-    // Pass any database errors to our global error handler
+    next(error);
+  }
+});
+
+// GET /api/v1/tenants/me (Protected route)
+router.get('/me', requireAuth, async (req, res, next) => {
+  try {
+    // req.user.tenantId comes from the JWT token!
+    const tenantId = req.user.tenantId;
+
+    const sql = `SELECT id, name, created_at FROM tenants WHERE id = $1`;
+    const result = await query(sql, [tenantId]);
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ status: 'error', message: 'Tenant not found' });
+    }
+
+    res.status(200).json({ status: 'success', data: result.rows[0] });
+  } catch (error) {
     next(error);
   }
 });
