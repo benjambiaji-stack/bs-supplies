@@ -1,7 +1,8 @@
-import tenantRoutes from './routes/tenant.routes.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import tenantRoutes from './routes/tenant.routes.js';
+import authRoutes from './routes/auth.routes.js'; // <-- ADDED THIS LINE
 
 // Create the Express application
 const app = express();
@@ -31,6 +32,7 @@ app.get('/api/v1/health', (req, res) => {
 
 // Routes
 app.use('/api/v1/tenants', tenantRoutes);
+app.use('/api/v1/auth', authRoutes); // <-- ADDED THIS LINE
 
 // 404 Handler (for routes that don't exist)
 app.use((req, res) => {
