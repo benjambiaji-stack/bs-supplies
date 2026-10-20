@@ -2,44 +2,34 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import tenantRoutes from './routes/tenant.routes.js';
-import authRoutes from './routes/auth.routes.js'; // <-- ADDED THIS LINE
+import authRoutes from './routes/auth.routes.js';
+import productRoutes from './routes/product.routes.js';
 
-// Create the Express application
+// 1. Create the Express application FIRST
 const app = express();
 
-// Middleware: Security and utility
-app.use(helmet()); // Adds secure HTTP headers
-app.use(cors());   // Allows web/desktop clients to connect
-app.use(express.json()); // Parses incoming JSON requests
+// 2. Middleware
+app.use(helmet());
+app.use(cors());
+app.use(express.json());
 
-// A simple logging middleware to see requests in the terminal
 app.use((req, res, next) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
   next();
 });
 
-// --- ROUTES ---
-
-// Health Check Endpoint
+// 3. Routes
 app.get('/api/v1/health', (req, res) => {
-  res.status(200).json({
-    status: 'success',
-    message: 'BS Supplies API is running',
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
-  });
+  res.status(200).json({ status: 'success', message: 'API is running' });
 });
 
-// Routes
 app.use('/api/v1/tenants', tenantRoutes);
-app.use('/api/v1/auth', authRoutes); // <-- ADDED THIS LINE
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/products', productRoutes);
 
-// 404 Handler (for routes that don't exist)
+// 4. 404 Handler
 app.use((req, res) => {
-  res.status(404).json({
-    status: 'error',
-    message: 'Route not found'
-  });
+  res.status(404).json({ status: 'error', message: 'Route not found' });
 });
 
 export default app;
