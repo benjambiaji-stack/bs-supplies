@@ -1,0 +1,13 @@
+{
+  "databaseUrl": {
+    "host": "localhost",
+    "port": 5432,
+    "database": "bs_supplies_dev",
+    "user": "bs_app",
+    "password": "BSSupplies_Dev_2026!"
+  },
+  "migrationsTable": "pgmigrations",
+  "dir": "migrations",
+  "direction": "up",
+  "count": 1
+}

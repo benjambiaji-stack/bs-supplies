@@ -23,5 +23,9 @@
     "dev:desktop": "npm run dev --workspace=apps/desktop"
   },
   "license": "UNLICENSED",
-  "author": "BS Supplies"
+  "author": "BS Supplies",
+  "dependencies": {
+    "dotenv": "^18.0.8",
+    "node-pg-migrate": "^9.0.0"
+  }
 }
