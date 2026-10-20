@@ -1,3 +1,4 @@
+import tenantRoutes from './routes/tenant.routes.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -27,6 +28,9 @@ app.get('/api/v1/health', (req, res) => {
     environment: process.env.NODE_ENV || 'development'
   });
 });
+
+// Routes
+app.use('/api/v1/tenants', tenantRoutes);
 
 // 404 Handler (for routes that don't exist)
 app.use((req, res) => {
