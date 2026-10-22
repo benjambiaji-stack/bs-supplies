@@ -54,7 +54,6 @@ async function loadProducts() {
       headers: { 'Authorization': `Bearer ${currentToken}` }
     });
 
-    // If token expired, force logout
     if (response.status === 401) {
       logout();
       return;
@@ -71,12 +70,45 @@ async function loadProducts() {
           <td>${product.name}</td>
           <td>$${parseFloat(product.selling_price).toFixed(2)}</td>
           <td>${product.stock_quantity}</td>
+          <td><button onclick="sellProduct('${product.id}', ${product.stock_quantity})" style="background:#007bff; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Sell 1</button></td>
         `;
         tbody.appendChild(row);
       });
     }
   } catch (err) {
     tbody.innerHTML = '<tr><td colspan="4" style="color:red;">Failed to load products.</td></tr>';
+  }
+}
+
+async function sellProduct(productId, currentStock) {
+  if (currentStock <= 0) {
+    alert("Out of stock!");
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE}/sales`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${currentToken}`
+      },
+      body: JSON.stringify({
+        paymentMethod: "cash",
+        items: [{ productId: productId, quantity: 1 }]
+      })
+    });
+
+    const data = await response.json();
+
+    if (data.status === 'success') {
+      alert('Sale successful!');
+      loadProducts(); // Refresh the table
+    } else {
+      alert(data.message);
+    }
+  } catch (err) {
+    alert('Failed to process sale.');
   }
 }
 
