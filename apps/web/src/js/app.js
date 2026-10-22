@@ -63,15 +63,22 @@ async function loadProducts() {
 
     if (data.status === 'success') {
       tbody.innerHTML = '';
-      data.data.forEach(product => {
+           data.data.forEach(product => {
         const row = document.createElement('tr');
         row.innerHTML = `
           <td>${product.sku}</td>
           <td>${product.name}</td>
           <td>$${parseFloat(product.selling_price).toFixed(2)}</td>
           <td>${product.stock_quantity}</td>
-          <td><button onclick="sellProduct('${product.id}', ${product.stock_quantity})" style="background:#007bff; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Sell 1</button></td>
+          <td></td>
         `;
+
+        const btn = document.createElement('button');
+        btn.innerText = 'Sell 1';
+        btn.style.cssText = 'background:#007bff; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;';
+        btn.onclick = () => sellProduct(product.id, product.stock_quantity);
+
+        row.lastElementChild.appendChild(btn);
         tbody.appendChild(row);
       });
     }
