@@ -4,13 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BS Supplies - Dashboard</title>
-  <!-- The /src/ forces the path to start from the web root -->
- <link rel="stylesheet" href="/src/css/style.css">
+  <link rel="stylesheet" href="/src/css/style.css">
 </head>
 <body>
 
-  <!-- Login Screen -->
-  <div id="login-screen" class="screen active">
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="login-container">
     <div class="login-box">
       <h2>BS Supplies</h2>
       <p>Business Management System</p>
@@ -21,36 +20,72 @@
     </div>
   </div>
 
-  <!-- Dashboard Screen -->
-  <div id="dashboard-screen" class="screen">
-    <header>
-      <h1>BS Supplies Dashboard</h1>
-      <button onclick="logout()" class="btn-logout">Logout</button>
-    </header>
+  <!-- DASHBOARD SCREEN -->
+  <div id="dashboard-screen" class="dashboard-container" style="display: none;">
 
-    <main>
-      <div class="card">
-        <h3>Products</h3>
-        <button onclick="loadProducts()">Refresh Products</button>
-        <table id="products-table">
-          <thead>
-            <tr>
-              <th>SKU</th>
-              <th>Name</th>
-              <th>Selling Price</th>
-              <th>Stock</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <!-- Products will be inserted here by JavaScript -->
-          </tbody>
-        </table>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>BS Supplies</h2>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="active">📊 Dashboard</a>
+        <a href="#">📦 Products</a>
+        <a href="#">🛒 Sales</a>
+        <a href="#">⚙️ Settings</a>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="page-title">Dashboard</div>
+        <div class="user-info">
+          <span id="user-email-display">owner@bssupplies.com</span>
+          <button onclick="logout()" class="btn-logout">Logout</button>
+        </div>
+      </header>
+
+      <!-- CONTENT AREA -->
+      <div class="content-area">
+        <!-- SUMMARY CARDS -->
+        <div class="summary-cards">
+          <div class="card stat-card">
+            <h3>Total Products</h3>
+            <p id="stat-total-products">0</p>
+          </div>
+          <div class="card stat-card">
+            <h3>Total Stock Value</h3>
+            <p id="stat-stock-value">$0.00</p>
+          </div>
+        </div>
+
+        <!-- PRODUCT TABLE -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Inventory</h3>
+            <button onclick="loadProducts()" class="btn-primary">Refresh</button>
+          </div>
+          <table id="products-table">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Products will load here -->
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
   </div>
 
-  <!-- The /src/ forces the path to start from the web root -->
-  <script src="/src/js/app.js?v=3"></script>
+  <script src="/src/js/app.js"></script>
 </body>
 </html>

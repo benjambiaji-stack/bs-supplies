@@ -20,6 +20,7 @@ async function login() {
     if (data.status === 'success') {
       currentToken = data.data.token;
       localStorage.setItem('bs_token', currentToken);
+      document.getElementById('user-email-display').innerText = data.data.user.email;
       showDashboard();
     } else {
       errorEl.innerText = data.message || 'Login failed';
@@ -32,13 +33,14 @@ async function login() {
 function logout() {
   localStorage.removeItem('bs_token');
   currentToken = null;
-  document.getElementById('dashboard-screen').classList.remove('active');
-  document.getElementById('login-screen').classList.add('active');
+  document.getElementById('dashboard-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-error').innerText = '';
 }
 
 function showDashboard() {
-  document.getElementById('login-screen').classList.remove('active');
-  document.getElementById('dashboard-screen').classList.add('active');
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('dashboard-screen').style.display = 'flex';
   loadProducts();
 }
 
@@ -46,7 +48,7 @@ function showDashboard() {
 
 async function loadProducts() {
   const tbody = document.querySelector('#products-table tbody');
-  tbody.innerHTML = '<tr><td colspan="4">Loading...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="5">Loading...</td></tr>';
 
   try {
     const response = await fetch(`${API_BASE}/products`, {
@@ -63,27 +65,28 @@ async function loadProducts() {
 
     if (data.status === 'success') {
       tbody.innerHTML = '';
-           data.data.forEach(product => {
+      let totalValue = 0;
+
+      data.data.forEach(product => {
+        totalValue += (parseFloat(product.selling_price) * product.stock_quantity);
+
         const row = document.createElement('tr');
         row.innerHTML = `
           <td>${product.sku}</td>
           <td>${product.name}</td>
           <td>$${parseFloat(product.selling_price).toFixed(2)}</td>
           <td>${product.stock_quantity}</td>
-          <td></td>
+          <td><button class="btn-sell" onclick="sellProduct('${product.id}', ${product.stock_quantity})">Sell 1</button></td>
         `;
-
-        const btn = document.createElement('button');
-        btn.innerText = 'Sell 1';
-        btn.style.cssText = 'background:#007bff; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;';
-        btn.onclick = () => sellProduct(product.id, product.stock_quantity);
-
-        row.lastElementChild.appendChild(btn);
         tbody.appendChild(row);
       });
+
+      // Update Summary Cards
+      document.getElementById('stat-total-products').innerText = data.data.length;
+      document.getElementById('stat-stock-value').innerText = `$${totalValue.toFixed(2)}`;
     }
   } catch (err) {
-    tbody.innerHTML = '<tr><td colspan="4" style="color:red;">Failed to load products.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="color:red;">Failed to load products.</td></tr>';
   }
 }
 
@@ -110,7 +113,7 @@ async function sellProduct(productId, currentStock) {
 
     if (data.status === 'success') {
       alert('Sale successful!');
-      loadProducts(); // Refresh the table
+      loadProducts();
     } else {
       alert(data.message);
     }
