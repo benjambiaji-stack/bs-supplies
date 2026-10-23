@@ -166,7 +166,28 @@ async function addProduct() {
     alert('Failed to connect to server.');
   }
 }
+function showDashboard() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('dashboard-screen').style.display = 'flex';
+  loadProducts();
+  loadReport(); // <-- ADD THIS LINE
+}
+async function loadReport() {
+  try {
+    const response = await fetch(`${API_BASE}/reports/summary`, {
+      method: 'GET',
+      headers: { 'Authorization': `Bearer ${currentToken}` }
+    });
 
+    const data = await response.json();
+
+    if (data.status === 'success') {
+      document.getElementById('stat-total-revenue').innerText = `$${parseFloat(data.data.total_revenue).toFixed(2)}`;
+    }
+  } catch (err) {
+    console.error('Failed to load report');
+  }
+}
 // Check if user is already logged in when page loads
 if (currentToken) {
   showDashboard();
