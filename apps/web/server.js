@@ -1,37 +1,40 @@
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const PORT = 5173;
 
-http.createServer((req, res) => {
-  // If the request is for the root, serve index.html
-  let filePath = req.url === '/' ? '/src/pages/index.html' : req.url;
+const server = http.createServer((req, res) => {
+  // If the user goes to the root, serve the index.html
+  let reqUrl = req.url === '/' ? '/pages/index.html' : req.url;
 
-  // Remove query strings if any
-  filePath = filePath.split('?')[0];
+  // Map the URL to the src folder
+  let filePath = path.join(__dirname, 'src', reqUrl);
 
-  // Build the full path
-  const fullPath = path.join(process.cwd(), filePath);
-  const ext = path.extname(fullPath);
-
-  // Determine Content-Type
+  const extname = String(path.extname(filePath)).toLowerCase();
   const mimeTypes = {
     '.html': 'text/html',
-    '.css': 'text/css',
     '.js': 'text/javascript',
+    '.css': 'text/css',
   };
-  const contentType = mimeTypes[ext] || 'text/plain';
 
-  fs.readFile(fullPath, (err, content) => {
-    if (err) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
-      res.end(`File not found: ${filePath}`);
+  const contentType = mimeTypes[extname] || 'application/octet-stream';
+
+  fs.readFile(filePath, (error, content) => {
+    if (error) {
+      res.writeHead(404);
+      res.end('File not found: ' + filePath);
     } else {
       res.writeHead(200, { 'Content-Type': contentType });
-      res.end(content);
+      res.end(content, 'utf-8');
     }
   });
-}).listen(PORT, () => {
-  console.log(`✅ Web App running at http://localhost:${PORT}`);
+});
+
+server.listen(PORT, () => {
+  console.log(`✅ Web server running at http://localhost:5173/`);
 });
