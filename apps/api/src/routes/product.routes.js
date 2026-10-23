@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { createProductSchema } from '../validators/product.validator.js';
 import { createProduct, getProductsByTenant } from '../repositories/product.repository.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
+import { requireAdmin } from '../middleware/role.middleware.js'; // <-- ADDED THIS
 
 const router = Router();
 
@@ -15,8 +16,8 @@ router.get('/', requireAuth, async (req, res, next) => {
   }
 });
 
-// POST /api/v1/products (Protected)
-router.post('/', requireAuth, async (req, res, next) => {
+// POST /api/v1/products (Protected + Admin Only)
+router.post('/', requireAuth, requireAdmin, async (req, res, next) => {
   try {
     const validationResult = createProductSchema.safeParse(req.body);
     if (!validationResult.success) {

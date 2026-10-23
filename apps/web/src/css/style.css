@@ -51,3 +51,31 @@ th { background: #f8fafc; color: #64748b; font-weight: 600; font-size: 13px; tex
 tr:hover { background: #f8fafc; }
 .btn-sell { background: #10b981; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
 .btn-sell:hover { background: #059669; }
+/* Modern Login Enhancements */
+.input-group { position: relative; margin-bottom: 15px; text-align: left; }
+.input-group input { margin-bottom: 0; }
+#toggle-password {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #64748b;
+  font-size: 16px;
+}
+#toggle-password:hover { color: #1e293b; }
+.login-footer { margin-top: 20px; text-align: center; font-size: 14px; }
+.login-footer a { color: #3b82f6; text-decoration: none; }
+.login-footer a:hover { text-decoration: underline; }
+
+/* Social Media Marketing Footer */
+.social-footer {
+  position: absolute;
+  bottom: 20px;
+  width: 100%;
+  text-align: center;
+  color: #64748b;
+}
+.social-links { margin-top: 10px; display: flex; justify-content: center; gap: 15px; }
+.social-links a { color: #64748b; font-size: 24px; transition: 0.3s; }
+.social-links a:hover { color: #3b82f6; transform: scale(1.1); }

@@ -4,19 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BS Supplies - Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/css/style.css">
+
 </head>
 <body>
 
   <!-- LOGIN SCREEN -->
+    <!-- LOGIN SCREEN -->
   <div id="login-screen" class="login-container">
     <div class="login-box">
       <h2>BS Supplies</h2>
       <p>Business Management System</p>
-      <input type="email" id="login-email" placeholder="Email" value="owner@bssupplies.com">
-      <input type="password" id="login-password" placeholder="Password" value="SecurePassword123!">
+
+      <div class="input-group">
+        <input type="email" id="login-email" placeholder="Email" value="owner@bssupplies.com">
+      </div>
+
+      <div class="input-group">
+        <input type="password" id="login-password" placeholder="Password" value="SecurePassword123!">
+        <i class="fa-solid fa-eye" id="toggle-password" onclick="togglePassword()"></i>
+      </div>
+
       <button onclick="login()">Login</button>
       <p id="login-error" class="error"></p>
+
+      <div class="login-footer">
+        <a href="#">Forgot Password?</a>
+      </div>
     </div>
   </div>
 
@@ -24,17 +39,14 @@
   <div id="dashboard-screen" class="dashboard-container" style="display: none;">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <h2>BS Supplies</h2>
-      </div>
-      <nav class="sidebar-nav">
-        <a href="#" class="active">📊 Dashboard</a>
-        <a href="#">📦 Products</a>
-        <a href="#">🛒 Sales</a>
-        <a href="#">⚙️ Settings</a>
+          <nav class="sidebar-nav">
+        <a href="#" onclick="showTab('dashboard')" id="nav-dashboard" class="active">📊 Dashboard</a>
+        <a href="#" onclick="showTab('inventory')" id="nav-inventory">📦 Inventory</a>
+        <a href="#" onclick="showTab('sales')" id="nav-sales">🛒 Sales</a>
+        <!-- Admin Only Link -->
+        <a href="#" onclick="showTab('team')" id="nav-team" style="display: none;">👥 Team Management</a>
+        <a href="#" onclick="showTab('settings')" id="nav-settings">⚙️ Settings</a>
       </nav>
-    </aside>
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
@@ -74,6 +86,19 @@
             <h3>Total Revenue</h3>
             <p id="stat-total-revenue">$0.00</p>
           </div>
+                  <!-- TEAM MANAGEMENT (ADMIN ONLY) -->
+        <div id="tab-team" style="display: none;">
+          <div class="card">
+            <h3>Add New Seller / Employee</h3>
+            <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+              <input type="text" id="u-fname" placeholder="First Name" style="padding: 10px; border: 1px solid #ccc; border-radius: 4px; flex: 1;">
+              <input type="text" id="u-lname" placeholder="Last Name" style="padding: 10px; border: 1px solid #ccc; border-radius: 4px; flex: 1;">
+              <input type="email" id="u-email" placeholder="Email" style="padding: 10px; border: 1px solid #ccc; border-radius: 4px; flex: 1;">
+              <input type="password" id="u-pass" placeholder="Password" style="padding: 10px; border: 1px solid #ccc; border-radius: 4px; flex: 1;">
+              <button onclick="addUser()" class="btn-primary" style="flex: 1;">Create User</button>
+            </div>
+          </div>
+        </div>
         </div>
  <!-- ADD PRODUCT FORM -->
         <div class="card">
@@ -111,7 +136,16 @@
       </div>
     </main>
   </div>
-
+  <!-- MARKETING FOOTER -->
+  <footer class="social-footer" id="social-footer" style="display: none;">
+    <p>Follow BS Supplies</p>
+    <div class="social-links">
+      <a href="#"><i class="fa-brands fa-facebook"></i></a>
+      <a href="#"><i class="fa-brands fa-instagram"></i></a>
+      <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+      <a href="#"><i class="fa-brands fa-twitter"></i></a>
+    </div>
+  </footer>
  <script src="/js/app.js"></script>
 </body>
 </html>
