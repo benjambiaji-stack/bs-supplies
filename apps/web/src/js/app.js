@@ -121,6 +121,51 @@ async function sellProduct(productId, currentStock) {
     alert('Failed to process sale.');
   }
 }
+async function addProduct() {
+  const sku = document.getElementById('p-sku').value;
+  const name = document.getElementById('p-name').value;
+  const sellingPrice = parseFloat(document.getElementById('p-price').value);
+  const stockQuantity = parseInt(document.getElementById('p-stock').value);
+
+  if (!sku || !name || isNaN(sellingPrice) || isNaN(stockQuantity)) {
+    alert('Please fill in all fields correctly.');
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE}/products`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${currentToken}`
+      },
+      body: JSON.stringify({
+        sku: sku,
+        name: name,
+        purchasePrice: sellingPrice * 0.7, // Mocking purchase price as 70% of selling
+        sellingPrice: sellingPrice,
+        stockQuantity: stockQuantity
+      })
+    });
+
+    const data = await response.json();
+
+    if (data.status === 'success') {
+      alert('Product added successfully!');
+      // Clear the form
+      document.getElementById('p-sku').value = '';
+      document.getElementById('p-name').value = '';
+      document.getElementById('p-price').value = '';
+      document.getElementById('p-stock').value = '';
+      // Refresh the table
+      loadProducts();
+    } else {
+      alert(data.message || 'Failed to add product');
+    }
+  } catch (err) {
+    alert('Failed to connect to server.');
+  }
+}
 
 // Check if user is already logged in when page loads
 if (currentToken) {
