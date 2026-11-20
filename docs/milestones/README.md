@@ -8,6 +8,7 @@ Index of completed milestones for BS Supplies Business Management System.
 | 1 | Workspace repair + React/Vite scaffold | ✅ Complete | 2026-11-20 |
 | 2A | Security lockdown | Complete | 2026-11-20 |
 | 2B | Schema evolution | Complete | 2026-11-20 |
+| 2C-1 | Tenant context mechanism | Complete | 2026-11-20 |
 
 Each milestone file records:
 - Objective

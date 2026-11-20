@@ -16,6 +16,10 @@ const pool = new Pool({
 
 export const query = (text, params) => pool.query(text, params);
 
+// For use by withTenantContext() when it needs to run a query against a
+// specific client rather than the pool. Not intended for route handlers.
+export const queryOnClient = (client, text, params) => client.query(text, params);
+
 export const testConnection = async () => {
   try {
     const res = await query('SELECT NOW() as now');
