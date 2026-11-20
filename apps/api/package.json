@@ -1,25 +1,26 @@
 {
-  "name": "@bs-supplies/api",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "main": "src/server.js",
-  "scripts": {
-    "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
-    "migrate": "node-pg-migrate up",
-    "migrate:down": "node-pg-migrate down",
-    "migrate:create": "node-pg-migrate create"
-  },
-  "dependencies": {
-    "argon2": "^0.45.1",
-    "cors": "^2.8.6",
-    "dotenv": "^18.0.8",
-    "express": "^5.3.0",
-    "helmet": "^8.3.0",
-    "jsonwebtoken": "^9.0.3",
-    "node-pg-migrate": "^9.0.0",
-    "pg": "^8.23.1",
-    "zod": "^4.6.7"
-  }
+    "name":  "@bs-supplies/api",
+    "version":  "0.1.0",
+    "private":  true,
+    "type":  "module",
+    "main":  "src/server.js",
+    "scripts":  {
+                    "dev":  "node --watch src/server.js",
+                    "start":  "node src/server.js",
+                    "migrate":  "node-pg-migrate up",
+                    "migrate:down":  "node-pg-migrate down",
+                    "migrate:create":  "node-pg-migrate create"
+                },
+    "dependencies":  {
+                         "argon2":  "^0.45.1",
+                         "cors":  "^2.8.6",
+                         "dotenv":  "^18.0.8",
+                         "express":  "^5.3.0",
+                         "helmet":  "^8.3.0",
+                         "jsonwebtoken":  "^9.0.3",
+                         "node-pg-migrate":  "^9.0.0",
+                         "pg":  "^8.23.1",
+                         "zod":  "^4.6.7",
+                         "express-rate-limit":  "^7.4.1"
+                     }
 }

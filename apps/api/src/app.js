@@ -1,39 +1,63 @@
 import express from 'express';
-import cors from 'cors';
 import helmet from 'helmet';
+import env from './config/env.js';
+import { requestLogger } from './utils/logger.js';
+import corsMiddleware from './utils/cors.js';
+import {
+  apiLimiter,
+  authLimiter,
+  loginLimiter,
+  tenantLimiter,
+} from './middleware/rate-limit.middleware.js';
+import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
+
 import tenantRoutes from './routes/tenant.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import productRoutes from './routes/product.routes.js';
 import saleRoutes from './routes/sale.routes.js';
 import reportRoutes from './routes/report.routes.js';
 
-// 1. Create the Express application FIRST
 const app = express();
 
-// 2. Middleware
-app.use(helmet());
-app.use(cors());
-app.use(express.json());
+app.set('trust proxy', 1);
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:', 'blob:'],
+        connectSrc: ["'self'"],
+        fontSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        baseUri: ["'self'"],
+      },
+    },
+    crossOriginResourcePolicy: { policy: 'same-site' },
+  })
+);
+app.use(corsMiddleware);
+app.use(express.json({ limit: '1mb' }));
+app.use(requestLogger);
+app.use('/api/v1', apiLimiter);
 
-app.use((req, res, next) => {
-  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
-  next();
-});
-
-// 3. Routes
 app.get('/api/v1/health', (req, res) => {
   res.status(200).json({ status: 'success', message: 'API is running' });
 });
 
-app.use('/api/v1/tenants', tenantRoutes);
-app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/auth/login', loginLimiter);
+app.use('/api/v1/auth', authLimiter, authRoutes);
+app.use('/api/v1/tenants', tenantLimiter, tenantRoutes);
 app.use('/api/v1/products', productRoutes);
 app.use('/api/v1/sales', saleRoutes);
 app.use('/api/v1/reports', reportRoutes);
 
-// 4. 404 Handler
-app.use((req, res) => {
-  res.status(404).json({ status: 'error', message: 'Route not found' });
-});
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+console.log(`BS Supplies API starting (env=${env.NODE_ENV}, port=${env.API_PORT})`);
 
 export default app;

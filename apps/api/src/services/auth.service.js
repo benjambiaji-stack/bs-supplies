@@ -1,10 +1,16 @@
 import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
 import { query } from '../config/db.js';
+import env from '../config/env.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'temporary_dev_secret_do_not_use_in_production';
-
-export const registerUser = async (tenantId, email, password, firstName, lastName, role = 'owner') => {
+export const registerUser = async (
+  tenantId,
+  email,
+  password,
+  firstName,
+  lastName,
+  role = 'owner'
+) => {
   const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
   const sql = `
     INSERT INTO users (tenant_id, email, password_hash, first_name, last_name, role)
@@ -15,24 +21,22 @@ export const registerUser = async (tenantId, email, password, firstName, lastNam
   return result.rows[0];
 };
 
-export const loginUser = async (email, password) => {
-  const sql = `SELECT * FROM users WHERE email = $1`;
-  const result = await query(sql, [email]);
+export const loginUser = async (tenantId, email, password) => {
+  // S4 fix: scoped to tenantId so cross-tenant auth is impossible.
+  const sql = `SELECT * FROM users WHERE tenant_id = $1 AND email = $2`;
+  const result = await query(sql, [tenantId, email]);
   const user = result.rows[0];
 
-  if (!user) {
-    throw new Error('Invalid email or password');
-  }
+  if (!user) throw new Error('Invalid email or password');
+  if (!user.is_active) throw new Error('Account is inactive');
 
   const isValid = await argon2.verify(user.password_hash, password);
-  if (!isValid) {
-    throw new Error('Invalid email or password');
-  }
+  if (!isValid) throw new Error('Invalid email or password');
 
   const token = jwt.sign(
     { userId: user.id, tenantId: user.tenant_id, role: user.role },
-    JWT_SECRET,
-    { expiresIn: '1d' }
+    env.JWT_SECRET,
+    { expiresIn: env.ACCESS_TOKEN_TTL }
   );
 
   return {
@@ -42,7 +46,8 @@ export const loginUser = async (email, password) => {
       tenantId: user.tenant_id,
       email: user.email,
       firstName: user.first_name,
-      role: user.role
-    }
+      lastName: user.last_name,
+      role: user.role,
+    },
   };
 };
