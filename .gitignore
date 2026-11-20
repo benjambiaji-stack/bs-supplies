@@ -61,3 +61,6 @@ apps/desktop/dist_electron/
 *.sql.gz
 *.dump
 database/backups/
+# node-pg-migrate config (contains DB connection details via env)
+.migraterc.json
+apps/api/.migraterc.json

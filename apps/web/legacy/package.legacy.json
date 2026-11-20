@@ -1,0 +1,12 @@
+{
+  "name": "@bs-supplies/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "npx live-server --port=5173 --entry-file=src/pages/index.html"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}
+

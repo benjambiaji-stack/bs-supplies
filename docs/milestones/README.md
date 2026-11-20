@@ -1,0 +1,16 @@
+# Milestones
+
+Index of completed milestones for BS Supplies Business Management System.
+
+| # | Title | Status | Date |
+|---|-------|--------|------|
+| 0 | Audit and pre-flight | ✅ Complete | 2026-11-20 |
+| 1 | Workspace repair + React/Vite scaffold | ✅ Complete | 2026-11-20 |
+
+Each milestone file records:
+- Objective
+- Files created / modified / moved
+- Verification tests and results
+- Known issues
+- Rollback steps
+- What the next milestone will do

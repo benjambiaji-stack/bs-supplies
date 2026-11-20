@@ -18,9 +18,10 @@
     "check:node": "node -e \"const v=process.versions.node.split('.').map(Number);if(v[0]!==22){console.error('Node 22 LTS required. Found '+process.versions.node);process.exit(1)}console.log('Node '+process.versions.node+' OK')\"",
     "lint": "echo \"Lint will be configured in a later milestone.\"",
     "test": "echo \"Tests will be added in later milestones.\"",
-    "dev:api": "npm run dev --workspace=apps/api",
-    "dev:web": "npm run dev --workspace=apps/web",
-    "dev:desktop": "npm run dev --workspace=apps/desktop"
+    "dev:api": "npm run dev --workspace=@bs-supplies/api",
+    "dev:web": "npm run dev --workspace=@bs-supplies/web",
+    "dev:desktop": "npm run dev --workspace=@bs-supplies/desktop",
+    "db:diagnose": "node scripts/diagnose-db.mjs"
   },
   "license": "UNLICENSED",
   "author": "BS Supplies",

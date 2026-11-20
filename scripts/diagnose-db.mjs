@@ -1,6 +1,13 @@
 // Read-only DB diagnostic. No writes, no schema changes.
-import 'dotenv/config';
+// Loads .env from apps/api/ regardless of cwd.
+import { config } from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 import { Client } from 'pg';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const envPath = resolve(__dirname, '..', 'apps', 'api', '.env');
+config({ path: envPath });
 
 const client = new Client();
 await client.connect();
