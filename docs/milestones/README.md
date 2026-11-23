@@ -10,6 +10,7 @@ Index of completed milestones for BS Supplies Business Management System.
 | 2B | Schema evolution | Complete | 2026-11-20 |
 | 2C-1 | Tenant context mechanism | Complete | 2026-11-20 |
 | 2C-2 | Session management | Complete | 2026-11-23 |
+| 2C-3 | Audit logging | Complete | 2026-11-23 |
 
 Each milestone file records:
 - Objective

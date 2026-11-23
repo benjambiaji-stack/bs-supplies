@@ -1,5 +1,3 @@
-// Minimal structured logger. One JSON object per line.
-
 function write(level, message, fields = {}) {
   const record = { timestamp: new Date().toISOString(), level, message, ...fields };
   const line = JSON.stringify(record);
@@ -18,6 +16,7 @@ export const requestLogger = (req, res, next) => {
   res.on('finish', () => {
     const durationMs = Number(process.hrtime.bigint() - start) / 1e6;
     write(res.statusCode >= 500 ? 'error' : 'info', 'request', {
+      requestId: req.id,
       method: req.method,
       path: req.originalUrl || req.url,
       status: res.statusCode,

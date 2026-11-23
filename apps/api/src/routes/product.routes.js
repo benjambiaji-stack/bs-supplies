@@ -4,11 +4,11 @@ import { createProduct } from '../repositories/product.repository.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { requireAdmin } from '../middleware/role.middleware.js';
 import { attachTenantContext } from '../middleware/tenant-context.middleware.js';
+import { logAudit } from '../services/audit.service.js';
 
 const router = Router();
 
 // GET /api/v1/products — tenant-scoped via withTenantContext.
-// Queries run inside req.runWithTenant(...) inherit app.tenant_id.
 router.get('/', requireAuth, attachTenantContext, async (req, res, next) => {
   try {
     const products = await req.runWithTenant(async (q) => {
@@ -28,8 +28,7 @@ router.get('/', requireAuth, attachTenantContext, async (req, res, next) => {
   }
 });
 
-// POST /api/v1/products — unchanged for 2C-1. Will convert to tenant context
-// and audit logging in 2C-2/2C-3.
+// POST /api/v1/products — audit on success (2C-3).
 router.post('/', requireAuth, requireAdmin, async (req, res, next) => {
   try {
     const validationResult = createProductSchema.safeParse(req.body);
@@ -37,15 +36,32 @@ router.post('/', requireAuth, requireAdmin, async (req, res, next) => {
       return res.status(400).json({
         status: 'error',
         message: 'Validation failed',
-        errors: validationResult.error.errors
+        errors: validationResult.error.errors,
       });
     }
 
     const newProduct = await createProduct(req.user.tenantId, validationResult.data);
+
+    await logAudit({
+      tenantId: req.user.tenantId,
+      userId: req.user.userId,
+      action: 'product.created',
+      entityType: 'product',
+      entityId: newProduct.id,
+      beforeData: null,
+      afterData: newProduct,
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+      requestId: req.id,
+    });
+
     res.status(201).json({ status: 'success', data: newProduct });
   } catch (error) {
     if (error.code === '23505') {
-      return res.status(409).json({ status: 'error', message: 'A product with this SKU already exists.' });
+      return res.status(409).json({
+        status: 'error',
+        message: 'A product with this SKU already exists.',
+      });
     }
     next(error);
   }

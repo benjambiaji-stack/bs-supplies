@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import env from './config/env.js';
 import { requestLogger } from './utils/logger.js';
 import corsMiddleware from './utils/cors.js';
+import { requestIdMiddleware } from './middleware/request-id.middleware.js';
 import {
   apiLimiter,
   authLimiter,
@@ -19,10 +20,15 @@ import authRoutes from './routes/auth.routes.js';
 import productRoutes from './routes/product.routes.js';
 import saleRoutes from './routes/sale.routes.js';
 import reportRoutes from './routes/report.routes.js';
+import auditLogsRoutes from './routes/audit-logs.routes.js';
 
 const app = express();
 
 app.set('trust proxy', 1);
+
+// Request ID MUST be first so it is available to all downstream middleware
+app.use(requestIdMiddleware);
+
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -52,7 +58,6 @@ app.get('/api/v1/health', (req, res) => {
   res.status(200).json({ status: 'success', message: 'API is running' });
 });
 
-// Targeted rate limits on auth endpoints
 app.use('/api/v1/auth/login', loginLimiter);
 app.use('/api/v1/auth/refresh', refreshLimiter);
 app.use('/api/v1/auth/logout', logoutLimiter);
@@ -62,6 +67,7 @@ app.use('/api/v1/tenants', tenantLimiter, tenantRoutes);
 app.use('/api/v1/products', productRoutes);
 app.use('/api/v1/sales', saleRoutes);
 app.use('/api/v1/reports', reportRoutes);
+app.use('/api/v1/audit-logs', auditLogsRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
