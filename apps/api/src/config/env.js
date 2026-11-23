@@ -1,7 +1,3 @@
-// Centralized environment validation. Refuses to start the API if required
-// secrets are missing or too weak. This is the root fix for S1 (JWT secret
-// fallback) — there is no fallback anywhere else in the codebase after this.
-
 import 'dotenv/config';
 
 function required(name, { minLength = 1 } = {}) {
@@ -44,6 +40,10 @@ export const env = {
     .filter(Boolean),
 
   RATE_LIMIT_DISABLED: optional('RATE_LIMIT_DISABLED', 'false') === 'true',
+
+  REFRESH_TOKEN_TTL_DAYS: Number(optional('REFRESH_TOKEN_TTL_DAYS', '7')),
+  COOKIE_SECURE: optional('COOKIE_SECURE', 'false') === 'true',
+  COOKIE_DOMAIN: optional('COOKIE_DOMAIN', ''),
 };
 
 export default env;

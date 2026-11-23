@@ -19,3 +19,5 @@ export const loginLimiter = rateLimit({ ...commonOptions, windowMs: 60 * 1000, l
 export const authLimiter = rateLimit({ ...commonOptions, windowMs: 60 * 1000, limit: 20 });
 export const tenantLimiter = rateLimit({ ...commonOptions, windowMs: 60 * 60 * 1000, limit: 3 });
 export const apiLimiter = rateLimit({ ...commonOptions, windowMs: 60 * 1000, limit: 300 });
+export const refreshLimiter = rateLimit({ ...commonOptions, windowMs: 60 * 1000, limit: 10 });
+export const logoutLimiter = rateLimit({ ...commonOptions, windowMs: 60 * 1000, limit: 20 });
