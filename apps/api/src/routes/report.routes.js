@@ -1,17 +1,17 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import { getSalesSummary } from '../repositories/report.repository.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
+import { attachTenantContext } from '../middleware/tenant-context.middleware.js';
 
 const router = Router();
 
-// GET /api/v1/reports/summary
-router.get('/summary', requireAuth, async (req, res, next) => {
+router.get('/summary', requireAuth, attachTenantContext, async (req, res, next) => {
   try {
-    const summary = await getSalesSummary(req.user.tenantId);
+    const summary = await req.runWithTenant(async (q) => {
+      return await getSalesSummary(q, req.tenantId);
+    });
     res.status(200).json({ status: 'success', data: summary });
-  } catch (error) {
-    next(error);
-  }
+  } catch (error) { next(error); }
 });
 
 export default router;

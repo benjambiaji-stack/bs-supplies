@@ -1,6 +1,5 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import { createProductSchema } from '../validators/product.validator.js';
-import { createProduct } from '../repositories/product.repository.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { requireAdmin } from '../middleware/role.middleware.js';
 import { attachTenantContext } from '../middleware/tenant-context.middleware.js';
@@ -8,7 +7,6 @@ import { logAudit } from '../services/audit.service.js';
 
 const router = Router();
 
-// GET /api/v1/products — tenant-scoped via withTenantContext.
 router.get('/', requireAuth, attachTenantContext, async (req, res, next) => {
   try {
     const products = await req.runWithTenant(async (q) => {
@@ -23,44 +21,46 @@ router.get('/', requireAuth, attachTenantContext, async (req, res, next) => {
       return result.rows;
     });
     res.status(200).json({ status: 'success', data: products });
-  } catch (error) {
-    next(error);
-  }
+  } catch (error) { next(error); }
 });
 
-// POST /api/v1/products — audit on success (2C-3).
-router.post('/', requireAuth, requireAdmin, async (req, res, next) => {
+router.post('/', requireAuth, requireAdmin, attachTenantContext, async (req, res, next) => {
   try {
-    const validationResult = createProductSchema.safeParse(req.body);
-    if (!validationResult.success) {
+    const parsed = createProductSchema.safeParse(req.body);
+    if (!parsed.success) {
       return res.status(400).json({
-        status: 'error',
-        message: 'Validation failed',
-        errors: validationResult.error.errors,
+        status: 'error', message: 'Validation failed', errors: parsed.error.errors,
       });
     }
+    const d = parsed.data;
 
-    const newProduct = await createProduct(req.user.tenantId, validationResult.data);
+    const newProduct = await req.runWithTenant(async (q) => {
+      const sql = `
+        INSERT INTO products
+          (tenant_id, category_id, sku, name, description, purchase_price,
+           selling_price, stock_quantity)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        RETURNING *
+      `;
+      const r = await q(sql, [
+        req.tenantId, d.categoryId || null, d.sku, d.name, d.description || null,
+        d.purchasePrice, d.sellingPrice, d.stockQuantity || 0,
+      ]);
+      return r.rows[0];
+    });
 
     await logAudit({
-      tenantId: req.user.tenantId,
-      userId: req.user.userId,
-      action: 'product.created',
-      entityType: 'product',
-      entityId: newProduct.id,
-      beforeData: null,
-      afterData: newProduct,
-      ipAddress: req.ip,
-      userAgent: req.headers['user-agent'],
-      requestId: req.id,
+      tenantId: req.tenantId, userId: req.user.userId,
+      action: 'product.created', entityType: 'product', entityId: newProduct.id,
+      beforeData: null, afterData: newProduct,
+      ipAddress: req.ip, userAgent: req.headers['user-agent'], requestId: req.id,
     });
 
     res.status(201).json({ status: 'success', data: newProduct });
   } catch (error) {
     if (error.code === '23505') {
       return res.status(409).json({
-        status: 'error',
-        message: 'A product with this SKU already exists.',
+        status: 'error', message: 'A product with this SKU already exists.',
       });
     }
     next(error);
