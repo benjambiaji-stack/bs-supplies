@@ -1,0 +1,20 @@
+﻿{
+  "app": { "name": "BS Supplies" },
+  "nav": { "dashboard": "Dashibodi", "products": "Bidhaa", "sales": "Mauzo", "reports": "Ripoti", "audit": "Kumbukumbu", "settings": "Mipangilio" },
+  "auth": {
+    "login": "Ingia",
+    "logout": "Toka",
+    "tenantId": "Kitambulisho cha Biashara",
+    "email": "Barua pepe",
+    "password": "Nenosiri",
+    "signingIn": "Inaingia…",
+    "invalid": "Taarifa si sahihi",
+    "required": "Sehemu zote zinahitajika"
+  },
+  "dashboard": {
+    "title": "Dashibodi",
+    "welcome": "Karibu",
+    "placeholder": "Vipengele vya biashara vitakuja katika Hatua 5."
+  },
+  "common": { "loading": "Inapakia…", "error": "Hitilafu imetokea" }
+}

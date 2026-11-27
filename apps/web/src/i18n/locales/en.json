@@ -1,0 +1,20 @@
+﻿{
+  "app": { "name": "BS Supplies" },
+  "nav": { "dashboard": "Dashboard", "products": "Products", "sales": "Sales", "reports": "Reports", "audit": "Audit Logs", "settings": "Settings" },
+  "auth": {
+    "login": "Sign in",
+    "logout": "Sign out",
+    "tenantId": "Business ID",
+    "email": "Email",
+    "password": "Password",
+    "signingIn": "Signing in…",
+    "invalid": "Invalid credentials",
+    "required": "All fields are required"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome",
+    "placeholder": "Business features arrive in Milestone 5."
+  },
+  "common": { "loading": "Loading…", "error": "Something went wrong" }
+}
