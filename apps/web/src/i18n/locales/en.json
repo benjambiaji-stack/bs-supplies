@@ -61,6 +61,36 @@
     "saving": "Saving…",
     "error": "Could not save category",
     "required": "Name is required"
+  },
+  "sales": {
+    "title": "Sales",
+    "new": "New sale",
+    "date": "Date",
+    "cashier": "Cashier",
+    "items": "Items",
+    "total": "Total",
+    "payment": "Payment",
+    "status": "Status",
+    "customer": "Customer",
+    "empty": "No sales yet",
+    "pickProduct": "Add product",
+    "quantity": "Qty",
+    "search": "Search products…",
+    "cart": "Cart",
+    "cartEmpty": "Cart is empty",
+    "checkout": "Complete sale",
+    "checkingOut": "Processing…",
+    "remove": "Remove",
+    "customerName": "Customer name (optional)",
+    "customerPhone": "Customer phone (optional)",
+    "paymentCash": "Cash",
+    "paymentCard": "Card",
+    "paymentMobile": "Mobile money",
+    "error": "Could not complete sale",
+    "detail": "Sale detail",
+    "receipt": "Receipt",
+    "back": "Back",
+    "unitPrice": "Unit price",
+    "lineTotal": "Line total"
   }
 }
-

@@ -6,6 +6,8 @@ import DashboardPage from './pages/DashboardPage';
 import UsersPage from './pages/UsersPage';
 import ProductsPage from './pages/ProductsPage';
 import CategoriesPage from './pages/CategoriesPage';
+import SalesPage from './pages/SalesPage';
+import SaleDetailPage from './pages/SaleDetailPage';
 
 export default function App() {
   return (
@@ -17,12 +19,15 @@ export default function App() {
           <Route path="/users" element={<UsersPage />} />
           <Route path="/products" element={<ProductsPage />} />
           <Route path="/categories" element={<CategoriesPage />} />
+          <Route path="/sales" element={<SalesPage />} />
+          <Route path="/sales/:id" element={<SaleDetailPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }
+
 
 
 

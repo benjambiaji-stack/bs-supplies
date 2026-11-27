@@ -6,18 +6,73 @@ import { logAudit } from '../services/audit.service.js';
 
 const router = Router();
 
+router.get('/', requireAuth, attachTenantContext, async (req, res, next) => {
+  try {
+    const rows = await req.runWithTenant(async (q) => {
+      const r = await q(
+        `SELECT s.id, s.created_at, s.total_amount, s.payment_method, s.status,
+                s.customer_name, s.customer_phone,
+                u.email AS cashier_email,
+                (SELECT count(*) FROM sale_items si WHERE si.sale_id = s.id)::int AS item_count
+           FROM sales s
+           LEFT JOIN users u ON s.user_id = u.id
+          WHERE s.tenant_id = $1
+          ORDER BY s.created_at DESC
+          LIMIT 200`,
+        [req.tenantId]
+      );
+      return r.rows;
+    });
+    res.status(200).json({ status: 'success', data: rows });
+  } catch (error) { next(error); }
+});
+
+router.get('/:id', requireAuth, attachTenantContext, async (req, res, next) => {
+  try {
+    const result = await req.runWithTenant(async (q) => {
+      const s = await q(
+        `SELECT s.*, u.email AS cashier_email
+           FROM sales s LEFT JOIN users u ON s.user_id = u.id
+          WHERE s.id = $1 AND s.tenant_id = $2`,
+        [req.params.id, req.tenantId]
+      );
+      if (s.rows.length === 0) return { notFound: true };
+      const items = await q(
+        `SELECT si.id, si.product_id, si.quantity, si.unit_price, si.total_price,
+                p.name AS product_name, p.sku
+           FROM sale_items si
+           JOIN products p ON si.product_id = p.id
+          WHERE si.sale_id = $1`,
+        [req.params.id]
+      );
+      return { sale: s.rows[0], items: items.rows };
+    });
+    if (result.notFound) return res.status(404).json({ status: 'error', message: 'Sale not found' });
+    res.status(200).json({ status: 'success', data: { ...result.sale, items: result.items } });
+  } catch (error) { next(error); }
+});
+
 router.post('/', requireAuth, attachTenantContext, async (req, res, next) => {
   try {
-    const { items, paymentMethod } = req.body;
+    const { items, paymentMethod, customerName, customerPhone } = req.body;
     if (!items || !Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({
-        status: 'error', message: 'Sale must contain at least one item',
-      });
+      return res.status(400).json({ status: 'error', message: 'Sale must contain at least one item' });
     }
 
     const sale = await req.runWithTenant(async (q) => {
       return await createSale(q, req.tenantId, req.user.userId, items, paymentMethod);
     });
+
+    if (customerName || customerPhone) {
+      await req.runWithTenant(async (q) => {
+        await q(
+          `UPDATE sales SET customer_name = COALESCE($1, customer_name),
+                            customer_phone = COALESCE($2, customer_phone)
+            WHERE id = $3 AND tenant_id = $4`,
+          [customerName || null, customerPhone || null, sale.id, req.tenantId]
+        );
+      });
+    }
 
     await logAudit({
       tenantId: req.tenantId, userId: req.user.userId,
@@ -28,10 +83,7 @@ router.post('/', requireAuth, attachTenantContext, async (req, res, next) => {
 
     res.status(201).json({ status: 'success', data: sale });
   } catch (error) {
-    if (
-      error.message.includes('Insufficient stock') ||
-      error.message.includes('not found')
-    ) {
+    if (error.message.includes('Insufficient stock') || error.message.includes('not found')) {
       return res.status(400).json({ status: 'error', message: error.message });
     }
     next(error);

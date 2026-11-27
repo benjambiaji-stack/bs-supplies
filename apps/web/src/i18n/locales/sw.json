@@ -61,6 +61,36 @@
     "saving": "Inahifadhi…",
     "error": "Imeshindikana kuhifadhi kundi",
     "required": "Jina linahitajika"
+  },
+  "sales": {
+    "title": "Mauzo",
+    "new": "Mauzo mapya",
+    "date": "Tarehe",
+    "cashier": "Mfanyakazi",
+    "items": "Bidhaa",
+    "total": "Jumla",
+    "payment": "Malipo",
+    "status": "Hali",
+    "customer": "Mteja",
+    "empty": "Hakuna mauzo bado",
+    "pickProduct": "Ongeza bidhaa",
+    "quantity": "Idadi",
+    "search": "Tafuta bidhaa…",
+    "cart": "Kikapu",
+    "cartEmpty": "Kikapu ni tupu",
+    "checkout": "Kamilisha mauzo",
+    "checkingOut": "Inachakata…",
+    "remove": "Ondoa",
+    "customerName": "Jina la mteja (hiari)",
+    "customerPhone": "Simu ya mteja (hiari)",
+    "paymentCash": "Fedha taslimu",
+    "paymentCard": "Kadi",
+    "paymentMobile": "Pesa za simu",
+    "error": "Imeshindikana kukamilisha mauzo",
+    "detail": "Maelezo ya mauzo",
+    "receipt": "Risiti",
+    "back": "Rudi",
+    "unitPrice": "Bei ya kipimo",
+    "lineTotal": "Jumla ya mstari"
   }
 }
-

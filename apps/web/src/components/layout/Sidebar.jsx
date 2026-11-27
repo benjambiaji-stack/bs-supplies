@@ -7,7 +7,7 @@ const items = [
   { to: '/users', key: 'nav.users', Icon: Users },
   { to: '/products', key: 'nav.products', Icon: Package },
   { to: '/categories', key: 'nav.categories', Icon: Layers },
-  { to: '/sales', key: 'nav.sales', Icon: ShoppingCart, disabled: true },
+  { to: '/sales', key: 'nav.sales', Icon: ShoppingCart },
   { to: '/reports', key: 'nav.reports', Icon: BarChart3, disabled: true },
   { to: '/audit', key: 'nav.audit', Icon: FileText, disabled: true },
   { to: '/settings', key: 'nav.settings', Icon: Settings, disabled: true },
@@ -39,6 +39,7 @@ export default function Sidebar() {
     </aside>
   );
 }
+
 
 
 
