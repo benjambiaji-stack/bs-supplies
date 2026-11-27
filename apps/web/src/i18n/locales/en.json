@@ -1,6 +1,6 @@
 {
   "app": { "name": "BS Supplies" },
-  "nav": { "dashboard": "Dashboard", "users": "Users", "products": "Products", "sales": "Sales", "reports": "Reports", "audit": "Audit Logs", "settings": "Settings" },
+  "nav": { "dashboard": "Dashboard", "users": "Users", "categories": "Categories", "products": "Products", "sales": "Sales", "reports": "Reports", "audit": "Audit Logs", "settings": "Settings" },
   "auth": {
     "login": "Sign in",
     "logout": "Sign out",
@@ -30,6 +30,37 @@
     "creating": "Creating…",
     "createError": "Could not create user",
     "roles": { "owner": "Owner", "admin": "Admin", "manager": "Manager", "seller": "Seller", "storekeeper": "Storekeeper", "accountant": "Accountant" }
+  },
+  "products": {
+    "title": "Products",
+    "create": "New product",
+    "edit": "Edit product",
+    "sku": "SKU",
+    "name": "Name",
+    "category": "Category",
+    "brand": "Brand",
+    "purchasePrice": "Purchase price",
+    "sellingPrice": "Selling price",
+    "stock": "Stock",
+    "active": "Active",
+    "inactive": "Inactive",
+    "empty": "No products yet",
+    "none": "—",
+    "save": "Save",
+    "saving": "Saving…",
+    "error": "Could not save product",
+    "required": "SKU and name are required"
+  },
+  "categories": {
+    "title": "Categories",
+    "create": "New category",
+    "name": "Name",
+    "description": "Description",
+    "empty": "No categories yet",
+    "save": "Save",
+    "saving": "Saving…",
+    "error": "Could not save category",
+    "required": "Name is required"
   }
 }
 

@@ -1,6 +1,6 @@
 {
   "app": { "name": "BS Supplies" },
-  "nav": { "dashboard": "Dashibodi", "users": "Watumiaji", "products": "Bidhaa", "sales": "Mauzo", "reports": "Ripoti", "audit": "Kumbukumbu", "settings": "Mipangilio" },
+  "nav": { "dashboard": "Dashibodi", "users": "Watumiaji", "categories": "Makundi", "products": "Bidhaa", "sales": "Mauzo", "reports": "Ripoti", "audit": "Kumbukumbu", "settings": "Mipangilio" },
   "auth": {
     "login": "Ingia",
     "logout": "Toka",
@@ -30,6 +30,37 @@
     "creating": "Inatengeneza…",
     "createError": "Imeshindikana kutengeneza mtumiaji",
     "roles": { "owner": "Mmiliki", "admin": "Msimamizi", "manager": "Meneja", "seller": "Muuzaji", "storekeeper": "Mhifadhi", "accountant": "Mhasibu" }
+  },
+  "products": {
+    "title": "Bidhaa",
+    "create": "Bidhaa mpya",
+    "edit": "Hariri bidhaa",
+    "sku": "SKU",
+    "name": "Jina",
+    "category": "Kundi",
+    "brand": "Chapa",
+    "purchasePrice": "Bei ya ununuzi",
+    "sellingPrice": "Bei ya mauzo",
+    "stock": "Hisa",
+    "active": "Hai",
+    "inactive": "Si hai",
+    "empty": "Hakuna bidhaa bado",
+    "none": "—",
+    "save": "Hifadhi",
+    "saving": "Inahifadhi…",
+    "error": "Imeshindikana kuhifadhi bidhaa",
+    "required": "SKU na jina vinahitajika"
+  },
+  "categories": {
+    "title": "Makundi",
+    "create": "Kundi jipya",
+    "name": "Jina",
+    "description": "Maelezo",
+    "empty": "Hakuna makundi bado",
+    "save": "Hifadhi",
+    "saving": "Inahifadhi…",
+    "error": "Imeshindikana kuhifadhi kundi",
+    "required": "Jina linahitajika"
   }
 }
 

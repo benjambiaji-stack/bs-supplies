@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, Package, ShoppingCart, BarChart3, FileText, Settings } from 'lucide-react';
+import { LayoutDashboard, Users, Package, Layers, ShoppingCart, BarChart3, FileText, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const items = [
   { to: '/dashboard', key: 'nav.dashboard', Icon: LayoutDashboard },
   { to: '/users', key: 'nav.users', Icon: Users },
-  { to: '/products', key: 'nav.products', Icon: Package, disabled: true },
+  { to: '/products', key: 'nav.products', Icon: Package },
+  { to: '/categories', key: 'nav.categories', Icon: Layers },
   { to: '/sales', key: 'nav.sales', Icon: ShoppingCart, disabled: true },
   { to: '/reports', key: 'nav.reports', Icon: BarChart3, disabled: true },
   { to: '/audit', key: 'nav.audit', Icon: FileText, disabled: true },
@@ -38,4 +39,6 @@ export default function Sidebar() {
     </aside>
   );
 }
+
+
 
