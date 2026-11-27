@@ -169,4 +169,30 @@ router.post('/create-user', requireAuth, requireAdmin, async (req, res, next) =>
   }
 });
 
+router.get('/users', requireAuth, requireAdmin, async (req, res, next) => {
+  try {
+    const { withTenantContext } = await import('../config/tenant-db.js');
+    const rows = await withTenantContext(req.user.tenantId, async (q) => {
+      const r = await q(
+        `SELECT id, email, first_name, last_name, role, is_active, created_at
+           FROM users WHERE tenant_id = $1 ORDER BY created_at DESC`,
+        [req.user.tenantId]
+      );
+      return r.rows;
+    });
+    res.status(200).json({
+      status: 'success',
+      data: rows.map((u) => ({
+        id: u.id,
+        email: u.email,
+        firstName: u.first_name,
+        lastName: u.last_name,
+        role: u.role,
+        isActive: u.is_active,
+        createdAt: u.created_at,
+      })),
+    });
+  } catch (error) { next(error); }
+});
+
 export default router;

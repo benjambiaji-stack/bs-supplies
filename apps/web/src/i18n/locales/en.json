@@ -1,13 +1,13 @@
-ï»¿{
+{
   "app": { "name": "BS Supplies" },
-  "nav": { "dashboard": "Dashboard", "products": "Products", "sales": "Sales", "reports": "Reports", "audit": "Audit Logs", "settings": "Settings" },
+  "nav": { "dashboard": "Dashboard", "users": "Users", "products": "Products", "sales": "Sales", "reports": "Reports", "audit": "Audit Logs", "settings": "Settings" },
   "auth": {
     "login": "Sign in",
     "logout": "Sign out",
     "tenantId": "Business ID",
     "email": "Email",
     "password": "Password",
-    "signingIn": "Signing inâ€¦",
+    "signingIn": "Signing in…",
     "invalid": "Invalid credentials",
     "required": "All fields are required"
   },
@@ -16,5 +16,20 @@
     "welcome": "Welcome",
     "placeholder": "Business features arrive in Milestone 5."
   },
-  "common": { "loading": "Loadingâ€¦", "error": "Something went wrong" }
+  "common": { "loading": "Loading…", "error": "Something went wrong" },
+  "users": {
+    "title": "Users",
+    "create": "New user",
+    "email": "Email",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "role": "Role",
+    "active": "Active",
+    "inactive": "Inactive",
+    "empty": "No users yet",
+    "creating": "Creating…",
+    "createError": "Could not create user",
+    "roles": { "owner": "Owner", "admin": "Admin", "manager": "Manager", "seller": "Seller", "storekeeper": "Storekeeper", "accountant": "Accountant" }
+  }
 }
+

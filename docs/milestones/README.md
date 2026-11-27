@@ -13,6 +13,7 @@ Index of completed milestones for BS Supplies Business Management System.
 | 2C-3 | Audit logging | Complete | 2026-11-23 |
 | 2C-4 | Row Level Security enabled | Complete | 2026-11-27 |
 | 3 | Frontend shell + auth UI | Complete | 2026-11-27 |
+| 4 | User management UI | Complete | 2026-11-27 |
 
 Each milestone file records:
 - Objective
@@ -21,4 +22,5 @@ Each milestone file records:
 - Known issues
 - Rollback steps
 - What the next milestone will do
+
 

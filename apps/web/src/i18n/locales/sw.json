@@ -1,13 +1,13 @@
-ï»¿{
+{
   "app": { "name": "BS Supplies" },
-  "nav": { "dashboard": "Dashibodi", "products": "Bidhaa", "sales": "Mauzo", "reports": "Ripoti", "audit": "Kumbukumbu", "settings": "Mipangilio" },
+  "nav": { "dashboard": "Dashibodi", "users": "Watumiaji", "products": "Bidhaa", "sales": "Mauzo", "reports": "Ripoti", "audit": "Kumbukumbu", "settings": "Mipangilio" },
   "auth": {
     "login": "Ingia",
     "logout": "Toka",
     "tenantId": "Kitambulisho cha Biashara",
     "email": "Barua pepe",
     "password": "Nenosiri",
-    "signingIn": "Inaingiaâ€¦",
+    "signingIn": "Inaingia…",
     "invalid": "Taarifa si sahihi",
     "required": "Sehemu zote zinahitajika"
   },
@@ -16,5 +16,20 @@
     "welcome": "Karibu",
     "placeholder": "Vipengele vya biashara vitakuja katika Hatua 5."
   },
-  "common": { "loading": "Inapakiaâ€¦", "error": "Hitilafu imetokea" }
+  "common": { "loading": "Inapakia…", "error": "Hitilafu imetokea" },
+  "users": {
+    "title": "Watumiaji",
+    "create": "Mtumiaji mpya",
+    "email": "Barua pepe",
+    "firstName": "Jina la kwanza",
+    "lastName": "Jina la mwisho",
+    "role": "Wajibu",
+    "active": "Hai",
+    "inactive": "Si hai",
+    "empty": "Hakuna watumiaji bado",
+    "creating": "Inatengeneza…",
+    "createError": "Imeshindikana kutengeneza mtumiaji",
+    "roles": { "owner": "Mmiliki", "admin": "Msimamizi", "manager": "Meneja", "seller": "Muuzaji", "storekeeper": "Mhifadhi", "accountant": "Mhasibu" }
+  }
 }
+
