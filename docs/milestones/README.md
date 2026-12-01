@@ -16,6 +16,7 @@ Index of completed milestones for BS Supplies Business Management System.
 | 4 | User management UI | Complete | 2026-11-27 |
 | 5 | Products + categories | Complete | 2026-11-27 |
 | 6 | Sales / POS | Complete | 2026-11-27 |
+| 7 | Reports + dashboard | Complete | 2026-12-01 |
 
 Each milestone file records:
 - Objective
@@ -24,6 +25,7 @@ Each milestone file records:
 - Known issues
 - Rollback steps
 - What the next milestone will do
+
 
 
 

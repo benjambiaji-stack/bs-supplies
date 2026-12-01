@@ -92,5 +92,34 @@
     "back": "Back",
     "unitPrice": "Unit price",
     "lineTotal": "Line total"
+  },
+  "reports": {
+    "title": "Reports",
+    "period": "Period",
+    "today": "Today",
+    "7d": "Last 7 days",
+    "30d": "Last 30 days",
+    "all": "All time",
+    "revenue": "Revenue",
+    "sales": "Sales",
+    "avgTicket": "Avg. ticket",
+    "topProducts": "Top products",
+    "lowStock": "Low stock",
+    "trend": "Revenue trend",
+    "units": "Units",
+    "sku": "SKU",
+    "product": "Product",
+    "stock": "Stock",
+    "empty": "No data for this period"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome",
+    "placeholder": "Business features arrive in Milestone 5.",
+    "revenueToday": "Revenue today",
+    "salesToday": "Sales today",
+    "lowStock": "Low stock items",
+    "recent": "Recent sales",
+    "viewAll": "View all"
   }
 }

@@ -92,5 +92,34 @@
     "back": "Rudi",
     "unitPrice": "Bei ya kipimo",
     "lineTotal": "Jumla ya mstari"
+  },
+  "reports": {
+    "title": "Ripoti",
+    "period": "Kipindi",
+    "today": "Leo",
+    "7d": "Siku 7 zilizopita",
+    "30d": "Siku 30 zilizopita",
+    "all": "Wakati wote",
+    "revenue": "Mapato",
+    "sales": "Mauzo",
+    "avgTicket": "Wastani wa risiti",
+    "topProducts": "Bidhaa zinazoongoza",
+    "lowStock": "Hisa ndogo",
+    "trend": "Mwenendo wa mapato",
+    "units": "Vipimo",
+    "sku": "SKU",
+    "product": "Bidhaa",
+    "stock": "Hisa",
+    "empty": "Hakuna data kwa kipindi hiki"
+  },
+  "dashboard": {
+    "title": "Dashibodi",
+    "welcome": "Karibu",
+    "placeholder": "Vipengele vya biashara vitakuja katika Hatua 5.",
+    "revenueToday": "Mapato ya leo",
+    "salesToday": "Mauzo ya leo",
+    "lowStock": "Bidhaa zenye hisa ndogo",
+    "recent": "Mauzo ya hivi karibuni",
+    "viewAll": "Tazama zote"
   }
 }
