@@ -8,18 +8,21 @@ const router = Router();
 
 router.get('/', requireAuth, attachTenantContext, async (req, res, next) => {
   try {
+    const branchFilter = req.query.branch_id ? ' AND s.branch_id = $2' : '';
+    const params = req.query.branch_id ? [req.tenantId, req.query.branch_id] : [req.tenantId];
+    
     const rows = await req.runWithTenant(async (q) => {
       const r = await q(
-        `SELECT s.id, s.created_at, s.total_amount, s.payment_method, s.status,
-                s.customer_name, s.customer_phone,
-                u.email AS cashier_email,
+        `SELECT s.id, s.created_at, s.total_amount, s.payment_method, s.status, b.name AS branch_name,
+                s.customer_name, s.customer_phone, u.email AS cashier_email,
                 (SELECT count(*) FROM sale_items si WHERE si.sale_id = s.id)::int AS item_count
            FROM sales s
            LEFT JOIN users u ON s.user_id = u.id
-          WHERE s.tenant_id = $1
+           LEFT JOIN branches b ON s.branch_id = b.id
+          WHERE s.tenant_id = $1 ${branchFilter}
           ORDER BY s.created_at DESC
           LIMIT 200`,
-        [req.tenantId]
+        params
       );
       return r.rows;
     });
@@ -31,8 +34,10 @@ router.get('/:id', requireAuth, attachTenantContext, async (req, res, next) => {
   try {
     const result = await req.runWithTenant(async (q) => {
       const s = await q(
-        `SELECT s.*, u.email AS cashier_email
-           FROM sales s LEFT JOIN users u ON s.user_id = u.id
+        `SELECT s.*, u.email AS cashier_email, b.name AS branch_name
+           FROM sales s 
+           LEFT JOIN users u ON s.user_id = u.id 
+           LEFT JOIN branches b ON s.branch_id = b.id
           WHERE s.id = $1 AND s.tenant_id = $2`,
         [req.params.id, req.tenantId]
       );
@@ -59,8 +64,21 @@ router.post('/', requireAuth, attachTenantContext, async (req, res, next) => {
       return res.status(400).json({ status: 'error', message: 'Sale must contain at least one item' });
     }
 
+    const branchId = await req.runWithTenant(async (q) => {
+      if (req.body.branchId) {
+        const b = await q(`SELECT id FROM branches WHERE id = $1 AND tenant_id = $2`, [req.body.branchId, req.tenantId]);
+        return b.rows[0]?.id || null;
+      }
+      const u = await q(`SELECT branch_id FROM users WHERE id = $1`, [req.user.userId]);
+      if (u.rows[0]?.branch_id) return u.rows[0].branch_id;
+      const d = await q(`SELECT id FROM branches WHERE tenant_id = $1 AND is_default = true AND is_active = true LIMIT 1`, [req.tenantId]);
+      if (d.rows[0]?.id) return d.rows[0].id;
+      const a = await q(`SELECT id FROM branches WHERE tenant_id = $1 AND is_active = true ORDER BY created_at LIMIT 1`, [req.tenantId]);
+      return a.rows[0]?.id || null;
+    });
+
     const sale = await req.runWithTenant(async (q) => {
-      return await createSale(q, req.tenantId, req.user.userId, items, paymentMethod);
+      return await createSale(q, req.tenantId, req.user.userId, items, paymentMethod, branchId);
     });
 
     if (customerName || customerPhone) {

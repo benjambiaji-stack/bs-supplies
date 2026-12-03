@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
+import { useBranch } from '../context/BranchContext';
 
 const PERIODS = [
   { key: 'today', days: 1 },
@@ -12,14 +13,19 @@ const PERIODS = [
 
 export default function ReportsPage() {
   const { t } = useTranslation();
+  const { branchId } = useBranch();
   const [period, setPeriod] = useState('7d');
   const days = PERIODS.find((p) => p.key === period)?.days ?? 7;
-  const qs = days ? `?days=${days}` : '';
 
-  const summary = useQuery({ queryKey: ['report-summary', period], queryFn: async () => (await api(`/reports/summary${qs}`)).data });
-  const top = useQuery({ queryKey: ['report-top', period], queryFn: async () => (await api(`/reports/top-products${qs}`)).data });
-  const low = useQuery({ queryKey: ['report-low'], queryFn: async () => (await api('/reports/low-stock?threshold=5')).data });
-  const trend = useQuery({ queryKey: ['report-trend', period], queryFn: async () => (await api(`/reports/revenue-trend${days ? `?days=${days}` : '?days=30'}`)).data });
+  const base = days ? `?days=${days}` : '?days=0';
+  const qs = base + (branchId ? `&branch_id=${branchId}` : '');
+
+  const summary = useQuery({ queryKey: ['report-summary', period, branchId], queryFn: async () => (await api(`/reports/summary${qs}`)).data, staleTime: 0 });
+  const top = useQuery({ queryKey: ['report-top', period, branchId], queryFn: async () => (await api(`/reports/top-products${qs}`)).data, staleTime: 0 });
+  const low = useQuery({ queryKey: ['report-low'], queryFn: async () => (await api('/reports/low-stock?threshold=5')).data, staleTime: 0 });
+  const trendDays = days || 30;
+  const trendQs = `?days=${trendDays}` + (branchId ? `&branch_id=${branchId}` : '');
+  const trend = useQuery({ queryKey: ['report-trend', period, branchId], queryFn: async () => (await api(`/reports/revenue-trend${trendQs}`)).data, staleTime: 0 });
 
   const maxRev = Math.max(1, ...(trend.data || []).map((d) => Number(d.revenue)));
 

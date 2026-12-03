@@ -67,6 +67,7 @@
     "new": "New sale",
     "date": "Date",
     "cashier": "Cashier",
+    "branch": "Branch",
     "items": "Items",
     "total": "Total",
     "payment": "Payment",
@@ -184,6 +185,7 @@
     "active": "Active",
     "default": "Default",
     "setDefault": "Set as default",
+    "all": "All branches",
     "empty": "No branches yet",
     "save": "Save",
     "saving": "Saving…",
@@ -213,4 +215,8 @@
     "note": "Owner always has all permissions. Changes apply on the user's next request."
   }
 }
+
+
+
+
 

@@ -4,15 +4,18 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
+import { useBranch } from '../context/BranchContext';
 
 export default function SalesPage() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const { branchId } = useBranch();
 
   const sales = useQuery({
-    queryKey: ['sales'],
-    queryFn: async () => (await api('/sales')).data,
+    queryKey: ['sales', branchId],
+    queryFn: async () => (await api(branchId ? `/sales?branch_id=${branchId}` : '/sales')).data,
+    staleTime: 0
   });
 
   const create = useMutation({
@@ -37,17 +40,16 @@ export default function SalesPage() {
             <thead className="bg-slate-50 text-slate-600">
               <tr>
                 <th className="text-left px-3 py-2">{t('sales.date')}</th>
-                <th className="text-left px-3 py-2">{t('sales.cashier')}</th>
+                <th className="text-left px-3 py-2">{t('sales.branch')}</th>
                 <th className="text-left px-3 py-2">{t('sales.customer')}</th>
                 <th className="text-right px-3 py-2">{t('sales.items')}</th>
                 <th className="text-right px-3 py-2">{t('sales.total')}</th>
                 <th className="text-left px-3 py-2">{t('sales.payment')}</th>
-                <th className="text-left px-3 py-2">{t('sales.status')}</th>
               </tr>
             </thead>
             <tbody>
               {sales.data.length === 0 && (
-                <tr><td colSpan={7} className="px-3 py-4 text-slate-500">{t('sales.empty')}</td></tr>
+                <tr><td colSpan={6} className="px-3 py-4 text-slate-500">{t('sales.empty')}</td></tr>
               )}
               {sales.data.map((s) => (
                 <tr key={s.id} className="border-t border-slate-100 hover:bg-slate-50">
@@ -56,12 +58,11 @@ export default function SalesPage() {
                       {new Date(s.created_at).toLocaleString()}
                     </Link>
                   </td>
-                  <td className="px-3 py-2 text-slate-600">{s.cashier_email || '—'}</td>
+                  <td className="px-3 py-2 text-slate-600">{s.branch_name || '—'}</td>
                   <td className="px-3 py-2 text-slate-600">{s.customer_name || '—'}</td>
                   <td className="px-3 py-2 text-right">{s.item_count}</td>
                   <td className="px-3 py-2 text-right font-medium">{s.total_amount}</td>
                   <td className="px-3 py-2">{s.payment_method}</td>
-                  <td className="px-3 py-2">{s.status}</td>
                 </tr>
               ))}
             </tbody>
@@ -84,7 +85,7 @@ export default function SalesPage() {
 function NewSaleDialog({ busy, error, onCancel, onSubmit }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
-  const [cart, setCart] = useState([]); // [{ productId, name, price, qty, max }]
+  const [cart, setCart] = useState([]);
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');

@@ -1,11 +1,4 @@
-﻿// createSale now accepts an external query function `q` so it runs inside
-// the tenant-context transaction opened by the caller. This ensures RLS
-// (enabled in 2C-4) sees app.tenant_id for every query.
-//
-// The caller MUST wrap with withTenantContext(req.user.tenantId, async (q) => ...)
-// and pass `q` here.
-
-export const createSale = async (q, tenantId, userId, items, paymentMethod = 'cash') => {
+﻿export const createSale = async (q, tenantId, userId, items, paymentMethod = 'cash', branchId = null) => {
   let totalAmount = 0;
   const saleItemsData = [];
 
@@ -33,17 +26,17 @@ export const createSale = async (q, tenantId, userId, items, paymentMethod = 'ca
   }
 
   const saleRes = await q(
-    `INSERT INTO sales (tenant_id, user_id, total_amount, payment_method)
-     VALUES ($1, $2, $3, $4) RETURNING *`,
-    [tenantId, userId, totalAmount, paymentMethod]
+    `INSERT INTO sales (tenant_id, user_id, total_amount, payment_method, branch_id)
+     VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+    [tenantId, userId, totalAmount, paymentMethod, branchId]
   );
   const sale = saleRes.rows[0];
 
   for (const item of saleItemsData) {
     await q(
-      `INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, total_price)
-       VALUES ($1, $2, $3, $4, $5)`,
-      [sale.id, item.productId, item.quantity, item.unitPrice, item.totalPrice]
+      `INSERT INTO sale_items (sale_id, product_id, quantity, unit_price, total_price, branch_id)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [sale.id, item.productId, item.quantity, item.unitPrice, item.totalPrice, branchId]
     );
   }
 

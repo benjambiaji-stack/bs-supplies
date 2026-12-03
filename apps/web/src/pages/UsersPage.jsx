@@ -1,8 +1,9 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { UserPlus } from 'lucide-react';
 import { api } from '../lib/api';
+import { useBranch } from '../context/BranchContext';
 
 const ROLES = ['owner', 'admin', 'manager', 'seller', 'storekeeper', 'accountant'];
 
@@ -76,17 +77,19 @@ export default function UsersPage() {
 
 function CreateUserDialog({ busy, error, onCancel, onSubmit }) {
   const { t } = useTranslation();
+  const { branches } = useBranch();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [role, setRole] = useState('seller');
+  const [branchId, setBranchId] = useState('');
 
   return (
     <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50" onClick={onCancel}>
       <form
         onClick={(e) => e.stopPropagation()}
-        onSubmit={(e) => { e.preventDefault(); onSubmit({ email, password, firstName, lastName, role }); }}
+        onSubmit={(e) => { e.preventDefault(); onSubmit({ email, password, firstName, lastName, role, branchId: branchId || undefined }); }}
         className="w-full max-w-sm bg-white rounded-lg p-5 space-y-3"
       >
         <h2 className="font-semibold text-slate-800">{t('users.create')}</h2>
@@ -113,3 +116,4 @@ function CreateUserDialog({ busy, error, onCancel, onSubmit }) {
     </div>
   );
 }
+

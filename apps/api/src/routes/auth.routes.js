@@ -36,6 +36,7 @@ const CreateUserSchema = z.object({
     .enum(['owner', 'admin', 'manager', 'seller', 'storekeeper', 'accountant'])
     .optional()
     .default('seller'),
+  branchId: z.string().uuid().optional().nullable(),
 });
 
 router.post('/login', async (req, res, next) => {
@@ -140,10 +141,17 @@ router.post('/create-user', requireAuth, requireAdmin, async (req, res, next) =>
         errors: parsed.error.errors,
       });
     }
-    const { email, password, firstName, lastName, role } = parsed.data;
+    const { email, password, firstName, lastName, role, branchId } = parsed.data;
     const tenantId = req.user.tenantId;
 
     const newUser = await registerUser(tenantId, email, password, firstName, lastName, role);
+
+    if (branchId) {
+      const { withTenantContext } = await import('../config/tenant-db.js');
+      await withTenantContext(tenantId, (q) =>
+        q('UPDATE users SET branch_id = $1 WHERE id = $2 AND tenant_id = $3', [branchId, newUser.id, tenantId])
+      );
+    }
 
     await logAudit({
       tenantId,
@@ -174,7 +182,7 @@ router.get('/users', requireAuth, requireAdmin, async (req, res, next) => {
     const { withTenantContext } = await import('../config/tenant-db.js');
     const rows = await withTenantContext(req.user.tenantId, async (q) => {
       const r = await q(
-        `SELECT id, email, first_name, last_name, role, is_active, created_at
+        `SELECT id, email, first_name, last_name, role, is_active, created_at, branch_id
            FROM users WHERE tenant_id = $1 ORDER BY created_at DESC`,
         [req.user.tenantId]
       );
@@ -190,6 +198,7 @@ router.get('/users', requireAuth, requireAdmin, async (req, res, next) => {
         role: u.role,
         isActive: u.is_active,
         createdAt: u.created_at,
+        branchId: u.branch_id,
       })),
     });
   } catch (error) { next(error); }
@@ -250,6 +259,10 @@ router.post('/signup', async (req, res, next) => {
 });
 
 export default router;
+
+
+
+
 
 
 
