@@ -1,4 +1,4 @@
-ï»¿import { useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -21,11 +21,13 @@ export default function SettingsPage() {
   const changeLang = (lng) => {
     i18n.changeLanguage(lng);
     localStorage.setItem('lang', lng);
+    api('/user-preferences', { method: 'PUT', body: JSON.stringify({ language: lng }) }).catch(()=>{});
   };
 
   const changeFont = (key) => {
     document.documentElement.style.setProperty('--font-sans', FONTS[key]);
     localStorage.setItem('font', key);
+    api('/user-preferences', { method: 'PUT', body: JSON.stringify({ fontFamily: key }) }).catch(()=>{});
   };
 
   return (
@@ -63,10 +65,12 @@ export default function SettingsPage() {
         <dl className="grid grid-cols-2 gap-2 text-sm">
           <dt className="text-slate-500">{t('settings.app')}</dt><dd>{t('app.name')}</dd>
           <dt className="text-slate-500">{t('settings.version')}</dt><dd>0.1.0</dd>
-          <dt className="text-slate-500">{t('settings.tenant')}</dt><dd className="font-mono text-xs">{me.data?.id || user?.tenantId || 'â€”'}</dd>
-          <dt className="text-slate-500">{t('settings.role')}</dt><dd>{user?.role || 'â€”'}</dd>
+          <dt className="text-slate-500">{t('settings.tenant')}</dt><dd className="font-mono text-xs">{me.data?.id || user?.tenantId || '—'}</dd>
+          <dt className="text-slate-500">{t('settings.role')}</dt><dd>{user?.role || '—'}</dd>
         </dl>
       </div>
     </div>
   );
 }
+
+

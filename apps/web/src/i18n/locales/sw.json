@@ -157,5 +157,19 @@
     "version": "Toleo",
     "tenant": "Kitambulisho cha Biashara",
     "role": "Wajibu"
+  },
+  "signup": {
+    "title": "Fungua biashara yako",
+    "businessName": "Jina la biashara",
+    "firstName": "Jina la kwanza",
+    "lastName": "Jina la mwisho",
+    "email": "Barua pepe",
+    "password": "Nenosiri (herufi 8+)",
+    "requestKey": "Ufunguo wa ombi",
+    "submit": "Fungua akaunti",
+    "submitting": "Inafungua…",
+    "error": "Imeshindikana kufungua akaunti",
+    "haveAccount": "Tayari una akaunti?",
+    "signin": "Ingia"
   }
 }

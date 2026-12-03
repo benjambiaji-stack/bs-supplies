@@ -157,5 +157,19 @@
     "version": "Version",
     "tenant": "Business ID",
     "role": "Role"
+  },
+  "signup": {
+    "title": "Create your business",
+    "businessName": "Business name",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "password": "Password (8+ chars)",
+    "requestKey": "Request key",
+    "submit": "Create account",
+    "submitting": "Creating…",
+    "error": "Could not create account",
+    "haveAccount": "Already have an account?",
+    "signin": "Sign in"
   }
 }

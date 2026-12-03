@@ -195,4 +195,56 @@ router.get('/users', requireAuth, requireAdmin, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+const SignupSchema = z.object({
+  businessName: z.string().min(2).max(255),
+  email: z.string().email(),
+  password: z.string().min(8),
+  firstName: z.string().min(1).max(100),
+  lastName: z.string().min(1).max(100),
+});
+
+router.post('/signup', async (req, res, next) => {
+  try {
+    const provided = req.header('X-Tenant-Request-Key');
+    if (!provided || provided !== process.env.TENANT_REQUEST_KEY) {
+      return res.status(403).json({ status: 'error', message: 'Invalid request key' });
+    }
+    const parsed = SignupSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ status: 'error', message: 'Validation failed', errors: parsed.error.errors });
+    }
+    const { businessName, email, password, firstName, lastName } = parsed.data;
+
+    const { createTenant } = await import('../repositories/tenant.repository.js');
+    const tenant = await createTenant(businessName);
+
+    const newUser = await registerUser(tenant.id, email, password, firstName, lastName, 'owner');
+
+    const authData = await loginUser({
+      tenantId: tenant.id, email, password,
+      userAgent: req.headers['user-agent'], ipAddress: req.ip,
+    });
+    setRefreshCookie(res, authData.refreshToken);
+
+    await logAudit({
+      tenantId: tenant.id, userId: newUser.id,
+      action: 'tenant.created', entityType: 'tenant', entityId: tenant.id,
+      beforeData: null, afterData: tenant,
+      ipAddress: req.ip, userAgent: req.headers['user-agent'], requestId: req.id,
+    });
+
+    res.status(201).json({
+      status: 'success',
+      data: { token: authData.accessToken, user: authData.user, tenant },
+    });
+  } catch (error) {
+    if (error.code === '23505') {
+      return res.status(409).json({ status: 'error', message: 'Email already exists' });
+    }
+    next(error);
+  }
+});
+
 export default router;
+
+

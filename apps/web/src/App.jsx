@@ -11,11 +11,13 @@ import SaleDetailPage from './pages/SaleDetailPage';
 import ReportsPage from './pages/ReportsPage';
 import AuditLogsPage from './pages/AuditLogsPage';
 import SettingsPage from './pages/SettingsPage';
+import SignupPage from './pages/SignupPage';
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<SignupPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<DashboardPage />} />
@@ -33,6 +35,7 @@ export default function App() {
     </Routes>
   );
 }
+
 
 
 

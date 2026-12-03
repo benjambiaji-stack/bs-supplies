@@ -1,5 +1,5 @@
-﻿import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 
@@ -38,7 +38,12 @@ export default function LoginPage() {
         <button disabled={busy} className="w-full bg-slate-900 text-white rounded-md py-2 text-sm disabled:opacity-60">
           {busy ? t('auth.signingIn') : t('auth.login')}
         </button>
+        <div className="text-sm text-slate-600 text-center">
+          <Link to="/signup" className="text-slate-900 underline">{t('signup.title')}</Link>
+        </div>
       </form>
     </div>
   );
 }
+
+
