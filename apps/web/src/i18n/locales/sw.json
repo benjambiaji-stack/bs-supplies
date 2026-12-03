@@ -121,5 +121,41 @@
     "lowStock": "Bidhaa zenye hisa ndogo",
     "recent": "Mauzo ya hivi karibuni",
     "viewAll": "Tazama zote"
+  },
+  "audit": {
+    "title": "Kumbukumbu",
+    "time": "Wakati",
+    "action": "Kitendo",
+    "entity": "Kipengele",
+    "user": "Mtumiaji",
+    "ip": "IP",
+    "empty": "Hakuna kumbukumbu",
+    "filterAction": "Vitendo vyote",
+    "filterEntity": "Vipengele vyote",
+    "from": "Kuanzia",
+    "to": "Hadi",
+    "clear": "Ondoa vichujio",
+    "detail": "Maelezo ya kumbukumbu",
+    "before": "Kabla",
+    "after": "Baada",
+    "none": "—",
+    "next": "Ifuatayo",
+    "prev": "Iliyotangulia",
+    "page": "Ukurasa"
+  },
+  "settings": {
+    "title": "Mipangilio",
+    "language": "Lugha",
+    "english": "Kiingereza",
+    "swahili": "Kiswahili",
+    "font": "Fonti",
+    "fontSystem": "Mfumo",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "about": "Kuhusu",
+    "app": "Programu",
+    "version": "Toleo",
+    "tenant": "Kitambulisho cha Biashara",
+    "role": "Wajibu"
   }
 }

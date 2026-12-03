@@ -9,8 +9,8 @@ const items = [
   { to: '/categories', key: 'nav.categories', Icon: Layers },
   { to: '/sales', key: 'nav.sales', Icon: ShoppingCart },
   { to: '/reports', key: 'nav.reports', Icon: BarChart3 },
-  { to: '/audit', key: 'nav.audit', Icon: FileText, disabled: true },
-  { to: '/settings', key: 'nav.settings', Icon: Settings, disabled: true },
+  { to: '/audit', key: 'nav.audit', Icon: FileText },
+  { to: '/settings', key: 'nav.settings', Icon: Settings },
 ];
 
 export default function Sidebar() {
@@ -39,6 +39,7 @@ export default function Sidebar() {
     </aside>
   );
 }
+
 
 
 

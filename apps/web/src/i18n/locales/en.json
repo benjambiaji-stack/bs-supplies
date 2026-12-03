@@ -121,5 +121,41 @@
     "lowStock": "Low stock items",
     "recent": "Recent sales",
     "viewAll": "View all"
+  },
+  "audit": {
+    "title": "Audit logs",
+    "time": "Time",
+    "action": "Action",
+    "entity": "Entity",
+    "user": "User",
+    "ip": "IP",
+    "empty": "No audit logs",
+    "filterAction": "All actions",
+    "filterEntity": "All entities",
+    "from": "From",
+    "to": "To",
+    "clear": "Clear filters",
+    "detail": "Audit detail",
+    "before": "Before",
+    "after": "After",
+    "none": "—",
+    "next": "Next",
+    "prev": "Previous",
+    "page": "Page"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "english": "English",
+    "swahili": "Swahili",
+    "font": "Font",
+    "fontSystem": "System",
+    "fontSerif": "Serif",
+    "fontMono": "Mono",
+    "about": "About",
+    "app": "Application",
+    "version": "Version",
+    "tenant": "Business ID",
+    "role": "Role"
   }
 }

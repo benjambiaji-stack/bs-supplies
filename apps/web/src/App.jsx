@@ -9,6 +9,8 @@ import CategoriesPage from './pages/CategoriesPage';
 import SalesPage from './pages/SalesPage';
 import SaleDetailPage from './pages/SaleDetailPage';
 import ReportsPage from './pages/ReportsPage';
+import AuditLogsPage from './pages/AuditLogsPage';
+import SettingsPage from './pages/SettingsPage';
 
 export default function App() {
   return (
@@ -23,12 +25,15 @@ export default function App() {
           <Route path="/sales" element={<SalesPage />} />
           <Route path="/sales/:id" element={<SaleDetailPage />} />
           <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/audit" element={<AuditLogsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }
+
 
 
 
