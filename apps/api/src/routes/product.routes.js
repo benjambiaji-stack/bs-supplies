@@ -1,7 +1,7 @@
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import { createProductSchema, updateProductSchema } from '../validators/product.validator.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
-import { requireAdmin } from '../middleware/role.middleware.js';
+import { requireAdmin, requirePermission } from '../middleware/role.middleware.js';
 import { attachTenantContext } from '../middleware/tenant-context.middleware.js';
 import { logAudit } from '../services/audit.service.js';
 
@@ -24,7 +24,7 @@ router.get('/', requireAuth, attachTenantContext, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-router.post('/', requireAuth, requireAdmin, attachTenantContext, async (req, res, next) => {
+router.post('/', requireAuth, requireAdmin, requirePermission('products:create'), attachTenantContext, async (req, res, next) => {
   try {
     const parsed = createProductSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -120,3 +120,5 @@ router.patch('/:id', requireAuth, requireAdmin, attachTenantContext, async (req,
 });
 
 export default router;
+
+

@@ -21,6 +21,7 @@ Index of completed milestones for BS Supplies Business Management System.
 | 9 | Tenant signup + preference persistence | Complete | 2026-12-03 |
 | 10 | Branches | Complete | 2026-12-03 |
 | 11 | Production hardening + backup/restore | Complete | 2026-12-03 |
+| 12 | Role-permission enforcement + UI | Complete | 2026-12-03 |
 
 Each milestone file records:
 - Objective
@@ -29,6 +30,7 @@ Each milestone file records:
 - Known issues
 - Rollback steps
 - What the next milestone will do
+
 
 
 

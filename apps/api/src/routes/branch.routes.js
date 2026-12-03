@@ -1,7 +1,7 @@
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import { createBranchSchema, updateBranchSchema } from '../validators/branch.validator.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
-import { requireAdmin } from '../middleware/role.middleware.js';
+import { requireAdmin, requirePermission } from '../middleware/role.middleware.js';
 import { attachTenantContext } from '../middleware/tenant-context.middleware.js';
 import { logAudit } from '../services/audit.service.js';
 
@@ -21,7 +21,7 @@ router.get('/', requireAuth, attachTenantContext, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/', requireAuth, requireAdmin, attachTenantContext, async (req, res, next) => {
+router.post('/', requireAuth, requireAdmin, requirePermission('branches:manage'), attachTenantContext, async (req, res, next) => {
   try {
     const parsed = createBranchSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ status: 'error', message: 'Validation failed', errors: parsed.error.errors });
@@ -88,3 +88,5 @@ router.patch('/:id', requireAuth, requireAdmin, attachTenantContext, async (req,
 });
 
 export default router;
+
+

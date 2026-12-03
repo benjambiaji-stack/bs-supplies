@@ -1,6 +1,6 @@
 {
   "app": { "name": "BS Supplies" },
-  "nav": { "dashboard": "Dashboard", "users": "Users", "categories": "Categories", "branches": "Branches", "products": "Products", "sales": "Sales", "reports": "Reports", "audit": "Audit Logs", "settings": "Settings" },
+  "nav": { "dashboard": "Dashboard", "users": "Users", "categories": "Categories", "branches": "Branches", "roles": "Roles", "roles": "Roles", "products": "Products", "sales": "Sales", "reports": "Reports", "audit": "Audit Logs", "settings": "Settings" },
   "auth": {
     "login": "Sign in",
     "logout": "Sign out",
@@ -189,6 +189,28 @@
     "saving": "Saving…",
     "error": "Could not save branch",
     "none": "—"
+  },
+  "roles": {
+    "title": "Roles & permissions",
+    "role": "Role",
+    "system": "System",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Could not save permissions",
+    "permissions": "Permissions",
+    "note": "Owner always has all permissions. Changes apply on the user's next request."
+  },
+  "roles": {
+    "title": "Roles & permissions",
+    "role": "Role",
+    "system": "System",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Could not save permissions",
+    "permissions": "Permissions",
+    "note": "Owner always has all permissions. Changes apply on the user's next request."
   }
 }
 

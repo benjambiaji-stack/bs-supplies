@@ -1,6 +1,6 @@
 {
   "app": { "name": "BS Supplies" },
-  "nav": { "dashboard": "Dashibodi", "users": "Watumiaji", "categories": "Makundi", "branches": "Matawi", "products": "Bidhaa", "sales": "Mauzo", "reports": "Ripoti", "audit": "Kumbukumbu", "settings": "Mipangilio" },
+  "nav": { "dashboard": "Dashibodi", "users": "Watumiaji", "categories": "Makundi", "branches": "Matawi", "roles": "Wajibu", "roles": "Wajibu", "products": "Bidhaa", "sales": "Mauzo", "reports": "Ripoti", "audit": "Kumbukumbu", "settings": "Mipangilio" },
   "auth": {
     "login": "Ingia",
     "logout": "Toka",
@@ -189,6 +189,28 @@
     "saving": "Inahifadhi…",
     "error": "Imeshindikana kuhifadhi tawi",
     "none": "—"
+  },
+  "roles": {
+    "title": "Wajibu na ruhusa",
+    "role": "Wajibu",
+    "system": "Mfumo",
+    "save": "Hifadhi mabadiliko",
+    "saving": "Inahifadhi…",
+    "saved": "Imehifadhiwa",
+    "error": "Imeshindikana kuhifadhi ruhusa",
+    "permissions": "Ruhusa",
+    "note": "Mmiliki daima ana ruhusa zote. Mabadiliko yatatumika kwenye ombi lijalo la mtumiaji."
+  },
+  "roles": {
+    "title": "Wajibu na ruhusa",
+    "role": "Wajibu",
+    "system": "Mfumo",
+    "save": "Hifadhi mabadiliko",
+    "saving": "Inahifadhi…",
+    "saved": "Imehifadhiwa",
+    "error": "Imeshindikana kuhifadhi ruhusa",
+    "permissions": "Ruhusa",
+    "note": "Mmiliki daima ana ruhusa zote. Mabadiliko yatatumika kwenye ombi lijalo la mtumiaji."
   }
 }
 
