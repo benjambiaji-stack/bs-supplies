@@ -1,6 +1,6 @@
 {
   "app": { "name": "BS Supplies" },
-  "nav": { "dashboard": "Dashibodi", "users": "Watumiaji", "categories": "Makundi", "products": "Bidhaa", "sales": "Mauzo", "reports": "Ripoti", "audit": "Kumbukumbu", "settings": "Mipangilio" },
+  "nav": { "dashboard": "Dashibodi", "users": "Watumiaji", "categories": "Makundi", "branches": "Matawi", "products": "Bidhaa", "sales": "Mauzo", "reports": "Ripoti", "audit": "Kumbukumbu", "settings": "Mipangilio" },
   "auth": {
     "login": "Ingia",
     "logout": "Toka",
@@ -171,5 +171,24 @@
     "error": "Imeshindikana kufungua akaunti",
     "haveAccount": "Tayari una akaunti?",
     "signin": "Ingia"
+  },
+  "branches": {
+    "title": "Matawi",
+    "create": "Tawi jipya",
+    "edit": "Hariri tawi",
+    "name": "Jina",
+    "code": "Msimbo",
+    "address": "Anwani",
+    "phone": "Simu",
+    "email": "Barua pepe",
+    "active": "Hai",
+    "default": "Chaguo-msingi",
+    "setDefault": "Weka kama chaguo-msingi",
+    "empty": "Hakuna matawi bado",
+    "save": "Hifadhi",
+    "saving": "Inahifadhi…",
+    "error": "Imeshindikana kuhifadhi tawi",
+    "none": "—"
   }
 }
+

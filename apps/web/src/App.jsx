@@ -12,6 +12,7 @@ import ReportsPage from './pages/ReportsPage';
 import AuditLogsPage from './pages/AuditLogsPage';
 import SettingsPage from './pages/SettingsPage';
 import SignupPage from './pages/SignupPage';
+import BranchesPage from './pages/BranchesPage';
 
 export default function App() {
   return (
@@ -29,12 +30,14 @@ export default function App() {
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/audit" element={<AuditLogsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/branches" element={<BranchesPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }
+
 
 
 

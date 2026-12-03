@@ -1,6 +1,6 @@
 {
   "app": { "name": "BS Supplies" },
-  "nav": { "dashboard": "Dashboard", "users": "Users", "categories": "Categories", "products": "Products", "sales": "Sales", "reports": "Reports", "audit": "Audit Logs", "settings": "Settings" },
+  "nav": { "dashboard": "Dashboard", "users": "Users", "categories": "Categories", "branches": "Branches", "products": "Products", "sales": "Sales", "reports": "Reports", "audit": "Audit Logs", "settings": "Settings" },
   "auth": {
     "login": "Sign in",
     "logout": "Sign out",
@@ -171,5 +171,24 @@
     "error": "Could not create account",
     "haveAccount": "Already have an account?",
     "signin": "Sign in"
+  },
+  "branches": {
+    "title": "Branches",
+    "create": "New branch",
+    "edit": "Edit branch",
+    "name": "Name",
+    "code": "Code",
+    "address": "Address",
+    "phone": "Phone",
+    "email": "Email",
+    "active": "Active",
+    "default": "Default",
+    "setDefault": "Set as default",
+    "empty": "No branches yet",
+    "save": "Save",
+    "saving": "Saving…",
+    "error": "Could not save branch",
+    "none": "—"
   }
 }
+
