@@ -220,6 +220,10 @@ router.post('/signup', async (req, res, next) => {
 
     const newUser = await registerUser(tenant.id, email, password, firstName, lastName, 'owner');
 
+    const { withTenantContext } = await import('../config/tenant-db.js');
+    const { seedRolesForTenant } = await import('../services/role-seed.service.js');
+    await withTenantContext(tenant.id, (q) => seedRolesForTenant(q, tenant.id));
+
     const authData = await loginUser({
       tenantId: tenant.id, email, password,
       userAgent: req.headers['user-agent'], ipAddress: req.ip,
@@ -246,5 +250,6 @@ router.post('/signup', async (req, res, next) => {
 });
 
 export default router;
+
 
 
