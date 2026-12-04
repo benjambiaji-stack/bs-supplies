@@ -22,6 +22,7 @@ import categoryRoutes from './routes/category.routes.js';
 import preferencesRoutes from './routes/preferences.routes.js';
 import branchRoutes from './routes/branch.routes.js';
 import roleRoutes from './routes/role.routes.js';
+import stockRoutes from './routes/stock.routes.js';
 import saleRoutes from './routes/sale.routes.js';
 import reportRoutes from './routes/report.routes.js';
 import auditLogsRoutes from './routes/audit-logs.routes.js';
@@ -73,6 +74,7 @@ app.use('/api/v1/categories', categoryRoutes);
 app.use('/api/v1/user-preferences', preferencesRoutes);
 app.use('/api/v1/branches', branchRoutes);
 app.use('/api/v1/roles', roleRoutes);
+app.use('/api/v1/stock', stockRoutes);
 app.use('/api/v1/sales', saleRoutes);
 app.use('/api/v1/reports', reportRoutes);
 app.use('/api/v1/audit-logs', auditLogsRoutes);
@@ -83,6 +85,7 @@ app.use(errorHandler);
 console.log(`BS Supplies API starting (env=${env.NODE_ENV}, port=${env.API_PORT})`);
 
 export default app;
+
 
 
 

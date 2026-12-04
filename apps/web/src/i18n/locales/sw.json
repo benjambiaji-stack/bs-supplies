@@ -1,6 +1,7 @@
 {
   "app": { "name": "BS Supplies" },
-  "nav": { "dashboard": "Dashibodi", "users": "Watumiaji", "categories": "Makundi", "branches": "Matawi", "roles": "Wajibu", "roles": "Wajibu", "products": "Bidhaa", "sales": "Mauzo", "reports": "Ripoti", "audit": "Kumbukumbu", "settings": "Mipangilio" },
+  "nav": { "dashboard": "Dashibodi", "users": "Watumiaji", "categories": "Makundi",
+    "stock": "Hisa", "branches": "Matawi", "roles": "Wajibu", "roles": "Wajibu", "products": "Bidhaa", "sales": "Mauzo", "reports": "Ripoti", "audit": "Kumbukumbu", "settings": "Mipangilio" },
   "auth": {
     "login": "Ingia",
     "logout": "Toka",
@@ -213,10 +214,35 @@
     "error": "Imeshindikana kuhifadhi ruhusa",
     "permissions": "Ruhusa",
     "note": "Mmiliki daima ana ruhusa zote. Mabadiliko yatatumika kwenye ombi lijalo la mtumiaji."
+  },
+  "stock": {
+    "title": "Hisa",
+    "adjust": "Rekebisha hisa",
+    "product": "Bidhaa",
+    "sku": "SKU",
+    "current": "Sasa",
+    "quantity": "Idadi",
+    "reason": "Sababu",
+    "reference": "Rejeleo",
+    "type": "Aina",
+    "date": "Tarehe",
+    "user": "Mtumiaji",
+    "branch": "Tawi",
+    "before": "Kabla",
+    "after": "Baada",
+    "movements": "Mienendo ya hivi karibuni",
+    "noMovements": "Hakuna mienendo ya hisa bado",
+    "apply": "Tumia",
+    "applying": "Inatumia…",
+    "error": "Imeshindikana kurekebisha hisa",
+    "selectProduct": "Chagua bidhaa",
+    "search": "Tafuta bidhaa…",
+    "typeAdjustment": "Marekebisho",
+    "typePurchase": "Ununuzi",
+    "typeReturn": "Kurudisha",
+    "typeDamage": "Uharibifu"
   }
 }
-
-
 
 
 

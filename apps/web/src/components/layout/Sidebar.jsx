@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, Package, Layers, Building2, ShoppingCart, BarChart3, FileText, Settings, Shield } from 'lucide-react';
+import { LayoutDashboard, Users, Package, Layers, Warehouse, Building2, ShoppingCart, BarChart3, FileText, Settings, Shield } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const items = [
@@ -7,6 +7,7 @@ const items = [
   { to: '/users', key: 'nav.users', Icon: Users },
   { to: '/products', key: 'nav.products', Icon: Package },
   { to: '/categories', key: 'nav.categories', Icon: Layers },
+  { to: '/stock', key: 'nav.stock', Icon: Warehouse },
   { to: '/branches', key: 'nav.branches', Icon: Building2 },
   { to: '/roles', key: 'nav.roles', Icon: Shield },
   { to: '/sales', key: 'nav.sales', Icon: ShoppingCart },
@@ -41,6 +42,7 @@ export default function Sidebar() {
     </aside>
   );
 }
+
 
 
 

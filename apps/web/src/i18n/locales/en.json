@@ -1,6 +1,7 @@
 {
   "app": { "name": "BS Supplies" },
-  "nav": { "dashboard": "Dashboard", "users": "Users", "categories": "Categories", "branches": "Branches", "roles": "Roles", "roles": "Roles", "products": "Products", "sales": "Sales", "reports": "Reports", "audit": "Audit Logs", "settings": "Settings" },
+  "nav": { "dashboard": "Dashboard", "users": "Users", "categories": "Categories",
+    "stock": "Stock", "branches": "Branches", "roles": "Roles", "roles": "Roles", "products": "Products", "sales": "Sales", "reports": "Reports", "audit": "Audit Logs", "settings": "Settings" },
   "auth": {
     "login": "Sign in",
     "logout": "Sign out",
@@ -213,10 +214,35 @@
     "error": "Could not save permissions",
     "permissions": "Permissions",
     "note": "Owner always has all permissions. Changes apply on the user's next request."
+  },
+  "stock": {
+    "title": "Stock",
+    "adjust": "Adjust stock",
+    "product": "Product",
+    "sku": "SKU",
+    "current": "Current",
+    "quantity": "Quantity",
+    "reason": "Reason",
+    "reference": "Reference",
+    "type": "Type",
+    "date": "Date",
+    "user": "User",
+    "branch": "Branch",
+    "before": "Before",
+    "after": "After",
+    "movements": "Recent movements",
+    "noMovements": "No stock movements yet",
+    "apply": "Apply",
+    "applying": "Applying…",
+    "error": "Could not adjust stock",
+    "selectProduct": "Select product",
+    "search": "Search products…",
+    "typeAdjustment": "Adjustment",
+    "typePurchase": "Purchase",
+    "typeReturn": "Return",
+    "typeDamage": "Damage"
   }
 }
-
-
 
 
 

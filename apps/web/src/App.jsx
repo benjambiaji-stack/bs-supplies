@@ -14,6 +14,7 @@ import SettingsPage from './pages/SettingsPage';
 import SignupPage from './pages/SignupPage';
 import BranchesPage from './pages/BranchesPage';
 import RolesPage from './pages/RolesPage';
+import StockPage from './pages/StockPage';
 
 export default function App() {
   return (
@@ -33,12 +34,14 @@ export default function App() {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/branches" element={<BranchesPage />} />
           <Route path="/roles" element={<RolesPage />} />
+          <Route path="/stock" element={<StockPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }
+
 
 
 
