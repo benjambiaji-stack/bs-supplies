@@ -14,6 +14,7 @@ import {
   logoutLimiter,
 } from './middleware/rate-limit.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
+import { initSentry } from './config/sentry.js';
 
 import tenantRoutes from './routes/tenant.routes.js';
 import authRoutes from './routes/auth.routes.js';
@@ -28,6 +29,7 @@ import reportRoutes from './routes/report.routes.js';
 import auditLogsRoutes from './routes/audit-logs.routes.js';
 
 const app = express();
+initSentry(app);
 
 app.set('trust proxy', 1);
 
@@ -59,8 +61,22 @@ app.use(cookieParser());
 app.use(requestLogger);
 app.use('/api/v1', apiLimiter);
 
-app.get('/api/v1/health', (req, res) => {
-  res.status(200).json({ status: 'success', message: 'API is running' });
+app.get('/api/v1/health', async (req, res) => {
+  const startedAt = process.uptime();
+  let dbOk = false;
+  try {
+    const { query } = await import('./config/db.js');
+    await query('SELECT 1');
+    dbOk = true;
+  } catch { dbOk = false; }
+  res.status(dbOk ? 200 : 503).json({
+    status: dbOk ? 'success' : 'degraded',
+    message: 'API is running',
+    uptimeSeconds: Math.floor(startedAt),
+    environment: env.NODE_ENV,
+    db: dbOk ? 'up' : 'down',
+    version: '0.1.0',
+  });
 });
 
 app.use('/api/v1/auth/login', loginLimiter);
@@ -85,6 +101,7 @@ app.use(errorHandler);
 console.log(`BS Supplies API starting (env=${env.NODE_ENV}, port=${env.API_PORT})`);
 
 export default app;
+
 
 
 

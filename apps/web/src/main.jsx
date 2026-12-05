@@ -7,11 +7,15 @@ import { BranchProvider } from './context/BranchContext';
 import './i18n';
 import './index.css';
 import App from './App';
+import { initSentry, Sentry } from './lib/sentry';
+
+initSentry();
 
 const qc = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } });
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
+    <Sentry.ErrorBoundary fallback={({ error }) => (<div className="p-6 text-red-600">Something went wrong: {error.message}</div>)}>
     <QueryClientProvider client={qc}>
       <BrowserRouter>
         <AuthProvider>
@@ -19,6 +23,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
+      </Sentry.ErrorBoundary>
   </React.StrictMode>
 );
+
 
