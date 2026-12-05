@@ -23,6 +23,12 @@
       `UPDATE products SET stock_quantity = stock_quantity - $1 WHERE id = $2`,
       [item.quantity, product.id]
     );
+    await q(
+      `INSERT INTO stock_movements
+        (tenant_id, product_id, branch_id, user_id, movement_type, quantity, quantity_before, quantity_after, reference)
+       VALUES ($1, $2, $3, $4, 'sale', $5, $6, $7, 'pos')`,
+      [tenantId, product.id, branchId, userId, -item.quantity, product.stock_quantity, product.stock_quantity - item.quantity]
+    );
   }
 
   const saleRes = await q(

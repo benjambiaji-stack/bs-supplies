@@ -258,11 +258,32 @@ router.post('/signup', async (req, res, next) => {
   }
 });
 
+const ChangePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(8),
+});
+
+router.post('/change-password', requireAuth, async (req, res, next) => {
+  try {
+    const parsed = ChangePasswordSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ status: 'error', message: 'Validation failed', errors: parsed.error.errors });
+    const { currentPassword, newPassword } = parsed.data;
+    const { query } = await import('../config/db.js');
+    const argon2 = (await import('argon2')).default;
+    const u = await query('SELECT password_hash FROM users WHERE id = $1 AND tenant_id = $2', [req.user.userId, req.user.tenantId]);
+    if (u.rows.length === 0) return res.status(404).json({ status: 'error', message: 'User not found' });
+    const ok = await argon2.verify(u.rows[0].password_hash, currentPassword);
+    if (!ok) return res.status(401).json({ status: 'error', message: 'Current password is incorrect' });
+    const hash = await argon2.hash(newPassword, { type: argon2.argon2id });
+    await query('UPDATE users SET password_hash = $1 WHERE id = $2 AND tenant_id = $3', [hash, req.user.userId, req.user.tenantId]);
+    await logAudit({
+      tenantId: req.user.tenantId, userId: req.user.userId,
+      action: 'user.password_changed', entityType: 'user', entityId: req.user.userId,
+      beforeData: null, afterData: { changedAt: new Date().toISOString() },
+      ipAddress: req.ip, userAgent: req.headers['user-agent'], requestId: req.id,
+    });
+    res.status(200).json({ status: 'success', message: 'Password changed' });
+  } catch (e) { next(e); }
+});
+
 export default router;
-
-
-
-
-
-
-

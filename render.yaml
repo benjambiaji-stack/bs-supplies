@@ -1,0 +1,69 @@
+﻿services:
+  - type: web
+    name: bs-supplies-api
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci
+    startCommand: node apps/api/src/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PORT
+        value: 10000
+      - key: PGHOST
+        fromDatabase:
+          name: bs-supplies-db
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: bs-supplies-db
+          property: port
+      - key: PGDATABASE
+        fromDatabase:
+          name: bs-supplies-db
+          property: database
+      - key: PGUSER
+        fromDatabase:
+          name: bs-supplies-db
+          property: user
+      - key: PGPASSWORD
+        fromDatabase:
+          name: bs-supplies-db
+          property: password
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bs-supplies-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ACCESS_TOKEN_TTL
+        value: 15m
+      - key: CORS_ORIGINS
+        value: https://bs-supplies-web.onrender.com
+      - key: TENANT_REQUEST_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_DOMAIN
+        value: .onrender.com
+
+  - type: web
+    name: bs-supplies-web
+    runtime: static
+    buildCommand: npm ci && npm run build --workspace=@bs-supplies/web
+    staticPublishPath: apps/web/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://bs-supplies-api.onrender.com/api/v1
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+databases:
+  - name: bs-supplies-db
+    plan: free
+    region: frankfurt
+    databaseName: bs_supplies_prod
+    user: bs_app

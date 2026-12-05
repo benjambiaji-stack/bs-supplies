@@ -25,6 +25,7 @@ Index of completed milestones for BS Supplies Business Management System.
 | 13 | Seed roles on signup | Complete | 2026-12-03 |
 | 14 | Branch scoping | Complete | 2026-12-03 |
 | 15 | Stock adjustments | Complete | 2026-12-04 |
+| 16 | Production features + hosting | Complete | 2026-12-04 |
 
 Each milestone file records:
 - Objective
@@ -33,6 +34,7 @@ Each milestone file records:
 - Known issues
 - Rollback steps
 - What the next milestone will do
+
 
 
 
