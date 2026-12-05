@@ -1,0 +1,101 @@
+﻿name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ci_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create app role
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d ci_test -c "CREATE ROLE bs_app LOGIN PASSWORD 'ci_app_pass';"
+          psql -h localhost -U postgres -d ci_test -c "GRANT ALL ON SCHEMA public TO bs_app;"
+          psql -h localhost -U postgres -d ci_test -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO bs_app;"
+          psql -h localhost -U postgres -d ci_test -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO bs_app;"
+
+      - name: Write .env
+        run: |
+          cat > apps/api/.env <<EOF
+          NODE_ENV=test
+          API_PORT=4000
+          PGHOST=localhost
+          PGPORT=5432
+          PGDATABASE=ci_test
+          PGUSER=bs_app
+          PGPASSWORD=ci_app_pass
+          DATABASE_URL=postgres://bs_app:ci_app_pass@localhost:5432/ci_test
+          JWT_SECRET=ci_test_jwt_secret_at_least_48_characters_long_aaaaaaaa
+          ACCESS_TOKEN_TTL=15m
+          CORS_ORIGINS=http://localhost:5173
+          TENANT_REQUEST_KEY=ci_test_key
+          COOKIE_SECURE=false
+          COOKIE_DOMAIN=
+          EOF
+
+      - name: Run migrations
+        working-directory: apps/api
+        run: npm run migrate
+
+      - name: Start API
+        working-directory: apps/api
+        run: |
+          node src/server.js > /tmp/api.log 2>&1 &
+          echo $! > /tmp/api.pid
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:4000/api/v1/health > /dev/null 2>&1; then
+              echo "API ready"; break
+            fi
+            sleep 1
+          done
+
+      - name: Health check
+        run: curl -f http://localhost:4000/api/v1/health
+
+      - name: Smoke test — login
+        run: |
+          curl -s -X POST http://localhost:4000/api/v1/auth/signup \
+            -H "Content-Type: application/json" \
+            -H "X-Tenant-Request-Key: ci_test_key" \
+            -d '{"businessName":"CI Test Biz","firstName":"CI","lastName":"Bot","email":"ci@test.local","password":"password123"}' \
+            | tee /tmp/signup.json
+          grep -q '"status":"success"' /tmp/signup.json
+
+      - name: Smoke test — products
+        run: |
+          TOKEN=$(node -e "const j=require('/tmp/signup.json');console.log(j.data.token)")
+          curl -sf -H "Authorization: Bearer $TOKEN" http://localhost:4000/api/v1/products
+
+      - name: Show API log on failure
+        if: failure()
+        run: cat /tmp/api.log
