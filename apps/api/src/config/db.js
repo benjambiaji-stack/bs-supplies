@@ -3,16 +3,19 @@ import env from './env.js';
 
 const { Pool } = pg;
 
+// Render requires SSL, and the connection string includes the host/port/user/pass.
+// We append sslmode=require if it's not there to ensure SSL is negotiated properly.
+let connectionString = env.DATABASE_URL;
+if (env.NODE_ENV === 'production' && !connectionString.includes('sslmode=')) {
+  connectionString += connectionString.includes('?') ? '&sslmode=require' : '?sslmode=require';
+}
+
 const pool = new Pool({
-  host: env.PGHOST,
-  port: env.PGPORT,
-  database: env.PGDATABASE,
-  user: env.PGUSER,
-  password: env.PGPASSWORD,
+  connectionString: connectionString,
+  ssl: env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
   max: 5,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,
-  ssl: env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
 });
 
 export const query = (text, params) => pool.query(text, params);
@@ -24,7 +27,6 @@ export const testConnection = async () => {
     console.log(`PostgreSQL connected successfully at ${res.rows[0].now}`);
   } catch (err) {
     console.error('PostgreSQL connection error:', err.message);
-    // Do not process.exit(1) on Render, let it retry
   }
 };
 
