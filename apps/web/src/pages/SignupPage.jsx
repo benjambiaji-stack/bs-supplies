@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, setAccessToken } from '../lib/api';
@@ -13,6 +14,7 @@ export default function SignupPage() {
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [requestKey, setRequestKey] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -52,8 +54,13 @@ export default function SignupPage() {
         </div>
         <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('signup.email')}
           className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" />
-        <input required type="password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('signup.password')}
-          className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" />
+        <div className="relative">
+          <input required type={showPassword ? 'text' : 'password'} minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('signup.password')}
+            className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm pr-10" />
+          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
+            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        </div>
         <input required value={requestKey} onChange={(e) => setRequestKey(e.target.value)} placeholder={t('signup.requestKey')}
           className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" />
         {error && <div className="text-sm text-red-600">{error}</div>}
@@ -67,3 +74,4 @@ export default function SignupPage() {
     </div>
   );
 }
+
