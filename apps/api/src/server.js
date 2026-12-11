@@ -13,9 +13,6 @@ app.listen(PORT, '0.0.0.0', async () => {
   console.log(`Health: http://localhost:${PORT}/api/v1/health`);
   console.log(`=========================================`);
   
-  // Run test connection
   await testConnection();
-  
-  // Seed admin user if it doesn't exist (idempotent)
   await seedDemoTenant();
 });

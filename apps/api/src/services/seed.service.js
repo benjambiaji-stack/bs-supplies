@@ -6,7 +6,6 @@ export const seedDemoTenant = async () => {
     const name = 'BS Supplies Demo';
     const email = 'admin@demo.local';
     
-    // Check if tenant exists
     let t = (await query('SELECT id FROM tenants WHERE name = $1', [name])).rows[0];
     if (!t) {
       t = (await query('INSERT INTO tenants (name) VALUES ($1) RETURNING id', [name])).rows[0];
@@ -14,7 +13,6 @@ export const seedDemoTenant = async () => {
     }
     const tid = t.id;
 
-    // Check if user exists
     const exists = (await query('SELECT id FROM users WHERE tenant_id = $1 AND email = $2', [tid, email])).rows[0];
     if (!exists) {
       const hash = await argon2.hash('admin123', { type: argon2.argon2id });
