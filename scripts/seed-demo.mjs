@@ -1,7 +1,20 @@
 ﻿import dotenv from 'dotenv';
 dotenv.config({ path: 'apps/api/.env' });
-const { query } = await import('../apps/api/src/config/db.js');
-const pool = (await import('../apps/api/src/config/db.js')).default;
+import pg from 'pg';
+const { Client } = pg;
+
+const client = new Client({
+  host: process.env.PGHOST,
+  port: process.env.PGPORT,
+  database: process.env.PGDATABASE,
+  user: process.env.PGUSER,
+  password: process.env.PGPASSWORD,
+  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+});
+
+await client.connect();
+const query = (text, params) => client.query(text, params);
+
 const argon2 = (await import('argon2')).default;
 
 const name = 'BS Supplies Demo';
@@ -22,4 +35,4 @@ if (!exists) {
 console.log('TENANT_ID=' + tid);
 console.log('EMAIL=' + email);
 console.log('PASSWORD=admin123');
-await pool.end();
+await client.end();
