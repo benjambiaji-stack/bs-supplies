@@ -1,4 +1,4 @@
-import pg from 'pg';
+﻿import pg from 'pg';
 import env from './env.js';
 
 const { Pool } = pg;
@@ -9,16 +9,13 @@ const pool = new Pool({
   database: env.PGDATABASE,
   user: env.PGUSER,
   password: env.PGPASSWORD,
-  max: 20,
+  max: 5,
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
+  connectionTimeoutMillis: 5000,
   ssl: env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
 });
 
 export const query = (text, params) => pool.query(text, params);
-
-// For use by withTenantContext() when it needs to run a query against a
-// specific client rather than the pool. Not intended for route handlers.
 export const queryOnClient = (client, text, params) => client.query(text, params);
 
 export const testConnection = async () => {
@@ -27,7 +24,7 @@ export const testConnection = async () => {
     console.log(`PostgreSQL connected successfully at ${res.rows[0].now}`);
   } catch (err) {
     console.error('PostgreSQL connection error:', err.message);
-    process.exit(1);
+    // Do not process.exit(1) on Render, let it retry
   }
 };
 
