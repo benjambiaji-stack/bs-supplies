@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+﻿const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 let accessToken = null;
 let onAuthLost = null;
@@ -29,23 +29,37 @@ export async function refreshAccessToken() {
 export async function api(path, options = {}) {
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-  let res = await fetch(`${BASE}${path}`, { credentials: 'include', ...options, headers });
-  if (res.status === 401 && !options._retry) {
-    try {
-      await refreshAccessToken();
-      return api(path, { ...options, _retry: true });
-    } catch {
-      if (onAuthLost) onAuthLost();
-      throw new Error('unauthorized');
+
+  // 60-second timeout to allow Render free tier to wake up
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 60000);
+
+  try {
+    let res = await fetch(`${BASE}${path}`, { 
+      credentials: 'include', 
+      ...options, 
+      headers,
+      signal: controller.signal 
+    });
+    
+    clearTimeout(timeoutId);
+
+    if (res.status === 401 && !options._retry) {
+      try {
+        await refreshAccessToken();
+        return api(path, { ...options, _retry: true });
+      } catch {
+        if (onAuthLost) onAuthLost();
+        throw new Error('unauthorized');
+      }
     }
-  }
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(body?.message || 'request failed'), { status: res.status, body });
-  return body;
+
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(body?.message || 'request failed'), { status: res.status, body });
+    return body;
   } catch (err) {
     clearTimeout(timeoutId);
-    if (err.name === 'AbortError') throw new Error('Server is waking up. Please try again in a moment.');
+    if (err.name === 'AbortError') throw new Error('Server is waking up. Please try again.');
     throw err;
   }
 }
-
