@@ -1,4 +1,4 @@
-﻿const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 let accessToken = null;
 let onAuthLost = null;
@@ -42,4 +42,10 @@ export async function api(path, options = {}) {
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(body?.message || 'request failed'), { status: res.status, body });
   return body;
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (err.name === 'AbortError') throw new Error('Server is waking up. Please try again in a moment.');
+    throw err;
+  }
 }
+
