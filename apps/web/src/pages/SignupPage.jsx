@@ -17,6 +17,7 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [requestKey, setRequestKey] = useState('');
   const [error, setError] = useState('');
+  const [createdTenantId, setCreatedTenantId] = useState(null);
   const [busy, setBusy] = useState(false);
 
   if (user) return <Navigate to="/dashboard" replace />;
@@ -40,6 +41,19 @@ export default function SignupPage() {
       setBusy(false);
     }
   };
+
+  if (createdTenantId) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 py-8">
+        <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg p-6 space-y-4 text-center">
+          <h1 className="text-lg font-semibold text-green-600">Account Created Successfully!</h1>
+          <p className="text-sm text-slate-600">Please save your Business ID. You will need it to log in.</p>
+          <div className="bg-slate-100 p-3 rounded-md font-mono text-sm select-all">{createdTenantId}</div>
+          <button onClick={() => window.location.href='/login'} className="w-full bg-slate-900 text-white rounded-md py-2 text-sm">Go to Login</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 py-8">
@@ -75,5 +89,6 @@ export default function SignupPage() {
     </div>
   );
 }
+
 
 
