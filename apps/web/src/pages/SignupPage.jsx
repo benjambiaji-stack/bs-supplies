@@ -32,7 +32,8 @@ export default function SignupPage() {
         body: JSON.stringify({ businessName, firstName, lastName, email, password }),
       });
       setAccessToken(r.data.token);
-      window.location.href = '/dashboard';
+      alert(SUCCESS! Your Business ID is: . Please write this down. You will need it to log in.);
+      window.location.href = '/login';
     } catch (err) {
       setError(err.message || t('signup.error'));
     } finally {
@@ -74,4 +75,5 @@ export default function SignupPage() {
     </div>
   );
 }
+
 
