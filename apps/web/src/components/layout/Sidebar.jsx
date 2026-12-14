@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+﻿import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, Users, Package, Layers, Warehouse, Building2, ShoppingCart, BarChart3, FileText, Settings, Shield } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useBranch } from '../../context/BranchContext';
@@ -20,24 +20,24 @@ const items = [
 export default function Sidebar() {
   const { t } = useTranslation();
   const { branchId, branches } = useBranch();
-  const activeBranch = branches.find(b => b.id === branchId);
-  const isToronto = activeBranch?.name.toLowerCase().includes('toronto');
+  const activeBranch = (branches || []).find(b => b.id === branchId);
+  const branchLogo = activeBranch?.logo_url || null;
+
   return (
     <aside className="w-60 shrink-0 border-r border-slate-200 bg-white h-screen sticky top-0 flex flex-col">
       <div className="h-24 flex items-center justify-center border-b border-slate-200 p-1">
         <img src={branchLogo || '/logos/app-brand.png'} alt="Brand" className="max-h-20 max-w-[200px] object-contain" />
       </div>
-      <nav className="p-2 space-y-1">
-        {items.map(({ to, key, Icon, disabled }) => (
+      <nav className="p-2 space-y-1 overflow-y-auto">
+        {items.map(({ to, key, Icon }) => (
           <NavLink
             key={to}
-            to={disabled ? '#' : to}
+            to={to}
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2 rounded-md text-sm ${
-                isActive && !disabled ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-50'
-              } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`
+                isActive ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-50'
+              }`
             }
-            onClick={(e) => disabled && e.preventDefault()}
           >
             <Icon size={16} /> {t(key)}
           </NavLink>
@@ -46,17 +46,3 @@ export default function Sidebar() {
     </aside>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
