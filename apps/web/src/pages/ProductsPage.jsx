@@ -3,15 +3,17 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Plus, Pencil } from 'lucide-react';
 import { api } from '../lib/api';
+import { useBranch } from '../context/BranchContext';
 
 export default function ProductsPage() {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const [editing, setEditing] = useState(null); // null | {} | product
+  const { branchId, branches } = useBranch();
+  const [editing, setEditing] = useState(null);
 
   const products = useQuery({
-    queryKey: ['products'],
-    queryFn: async () => (await api('/products')).data,
+    queryKey: ['products', branchId],
+    queryFn: async () => (await api(branchId ? `/products?branch_id=${branchId}` : '/products')).data,
   });
   const categories = useQuery({
     queryKey: ['categories'],
@@ -23,7 +25,13 @@ export default function ProductsPage() {
       if (id) return api(`/products/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
       return api('/products', { method: 'POST', body: JSON.stringify(payload) });
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['products'] }); setEditing(null); },
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: ['products'] });
+      setEditing(null);
+      if (res.merged) {
+        alert(res.message || 'Stock merged into existing product');
+      }
+    },
   });
 
   return (
@@ -44,6 +52,7 @@ export default function ProductsPage() {
               <tr>
                 <th className="text-left px-3 py-2">{t('products.sku')}</th>
                 <th className="text-left px-3 py-2">{t('products.name')}</th>
+                <th className="text-left px-3 py-2">Branch</th>
                 <th className="text-left px-3 py-2">{t('products.category')}</th>
                 <th className="text-left px-3 py-2">{t('products.brand')}</th>
                 <th className="text-right px-3 py-2">{t('products.purchasePrice')}</th>
@@ -55,12 +64,13 @@ export default function ProductsPage() {
             </thead>
             <tbody>
               {products.data.length === 0 && (
-                <tr><td colSpan={9} className="px-3 py-4 text-slate-500">{t('products.empty')}</td></tr>
+                <tr><td colSpan={10} className="px-3 py-4 text-slate-500">{t('products.empty')}</td></tr>
               )}
               {products.data.map((p) => (
                 <tr key={p.id} className="border-t border-slate-100">
                   <td className="px-3 py-2 font-mono text-xs">{p.sku}</td>
                   <td className="px-3 py-2">{p.name}</td>
+                  <td className="px-3 py-2 text-slate-600">{p.branch_name || '—'}</td>
                   <td className="px-3 py-2 text-slate-600">{p.category_name || t('products.none')}</td>
                   <td className="px-3 py-2 text-slate-600">{p.brand || t('products.none')}</td>
                   <td className="px-3 py-2 text-right">{p.purchase_price}</td>
@@ -80,6 +90,8 @@ export default function ProductsPage() {
       {editing && (
         <ProductDialog
           initial={editing}
+          defaultBranchId={branchId || (editing?.branch_id ?? '')}
+          branches={branches}
           categories={categories.data || []}
           busy={save.isPending}
           error={save.error?.message}
@@ -91,7 +103,7 @@ export default function ProductsPage() {
   );
 }
 
-function ProductDialog({ initial, categories, busy, error, onCancel, onSubmit }) {
+function ProductDialog({ initial, defaultBranchId, branches, categories, busy, error, onCancel, onSubmit }) {
   const { t } = useTranslation();
   const isEdit = Boolean(initial.id);
   const [sku, setSku] = useState(initial.sku || '');
@@ -99,6 +111,7 @@ function ProductDialog({ initial, categories, busy, error, onCancel, onSubmit })
   const [description, setDescription] = useState(initial.description || '');
   const [brand, setBrand] = useState(initial.brand || '');
   const [categoryId, setCategoryId] = useState(initial.category_id || '');
+  const [branchId, setBranchId] = useState(initial.branch_id || defaultBranchId || '');
   const [purchasePrice, setPurchasePrice] = useState(initial.purchase_price ?? 0);
   const [sellingPrice, setSellingPrice] = useState(initial.selling_price ?? 0);
   const [stockQuantity, setStockQuantity] = useState(initial.stock_quantity ?? 0);
@@ -109,8 +122,9 @@ function ProductDialog({ initial, categories, busy, error, onCancel, onSubmit })
     onSubmit({
       sku, name,
       description: description || undefined,
-      brand: brand || undefined,
+      brand: brand || '',
       categoryId: categoryId || null,
+      branchId: branchId || null,
       purchasePrice: Number(purchasePrice),
       sellingPrice: Number(sellingPrice),
       stockQuantity: Number(stockQuantity),
@@ -132,14 +146,19 @@ function ProductDialog({ initial, categories, busy, error, onCancel, onSubmit })
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description" rows={2}
           className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" />
         <div className="grid grid-cols-2 gap-2">
+          <select value={branchId} onChange={(e) => setBranchId(e.target.value)}
+            className="border border-slate-300 rounded-md px-3 py-2 text-sm">
+            <option value="">-- {t('products.category')} --</option>
+            {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+          </select>
           <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}
             className="border border-slate-300 rounded-md px-3 py-2 text-sm">
             <option value="">{t('products.none')}</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder={t('products.brand')}
-            className="border border-slate-300 rounded-md px-3 py-2 text-sm" />
         </div>
+        <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder={t('products.brand')}
+          className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" />
         <div className="grid grid-cols-3 gap-2">
           <label className="text-xs text-slate-600">{t('products.purchasePrice')}
             <input type="number" step="0.01" min="0" value={purchasePrice} onChange={(e) => setPurchasePrice(e.target.value)}
