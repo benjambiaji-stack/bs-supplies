@@ -19,6 +19,7 @@ export default function SignupPage() {
   const [error, setError] = useState('');
   const [createdTenantId, setCreatedTenantId] = useState(null);
   const [createdTenantId, setCreatedTenantId] = useState(null);
+  const [createdTenantId, setCreatedTenantId] = useState(null);
   const [busy, setBusy] = useState(false);
 
   if (user) return <Navigate to="/dashboard" replace />;
@@ -103,6 +104,7 @@ export default function SignupPage() {
     </div>
   );
 }
+
 
 
 
