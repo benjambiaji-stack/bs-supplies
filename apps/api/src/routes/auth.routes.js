@@ -1,4 +1,4 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import { z } from 'zod';
 import { registerUser, loginUser, refreshAccessToken } from '../services/auth.service.js';
 import {
@@ -39,6 +39,22 @@ const CreateUserSchema = z.object({
   branchId: z.string().uuid().optional().nullable(),
 });
 
+const SignupSchema = z.object({
+  businessName: z.string().min(2).max(255),
+  slug: z.string().min(3).max(50).regex(/^[a-z0-9-]+$/, 'Slug must be lowercase letters, numbers, and dashes'),
+  email: z.string().email(),
+  password: z.string().min(8),
+  firstName: z.string().min(1).max(100),
+  lastName: z.string().min(1).max(100),
+});
+
+const ChangePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(8),
+});
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 router.post('/login', async (req, res, next) => {
   try {
     const parsed = LoginSchema.safeParse(req.body);
@@ -50,13 +66,14 @@ router.post('/login', async (req, res, next) => {
       });
     }
     const { tenantId, email, password } = parsed.data;
-    
-    // Resolve slug -> UUID if needed
+
     const { query } = await import('../config/db.js');
     let resolvedTenantId = tenantId;
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) {
-      const t = await query('SELECT id FROM tenants WHERE slug = ', [tenantId]);
-      if (t.rows.length === 0) return res.status(401).json({ status: 'error', message: 'Invalid email or password' });
+    if (!UUID_RE.test(tenantId)) {
+      const t = await query('SELECT id FROM tenants WHERE slug = $1', [tenantId]);
+      if (t.rows.length === 0) {
+        return res.status(401).json({ status: 'error', message: 'Invalid email or password' });
+      }
       resolvedTenantId = t.rows[0].id;
     }
 
@@ -214,15 +231,6 @@ router.get('/users', requireAuth, requireAdmin, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-const SignupSchema = z.object({
-  businessName: z.string().min(2).max(255),
-  slug: z.string().min(3).max(50).regex(/^[a-z0-9-]+$/),
-  email: z.string().email(),
-  password: z.string().min(8),
-  firstName: z.string().min(1).max(100),
-  lastName: z.string().min(1).max(100),
-});
-
 router.post('/signup', async (req, res, next) => {
   try {
     const provided = req.header('X-Tenant-Request-Key');
@@ -233,10 +241,13 @@ router.post('/signup', async (req, res, next) => {
     if (!parsed.success) {
       return res.status(400).json({ status: 'error', message: 'Validation failed', errors: parsed.error.errors });
     }
-    const { businessName, email, password, firstName, lastName } = parsed.data;
+    const { businessName, slug, email, password, firstName, lastName } = parsed.data;
 
-    const { createTenant } = await import('../repositories/tenant.repository.js');
-    const tenant = await createTenant(businessName);
+    const { query } = await import('../config/db.js');
+    const tenant = (await query(
+      'INSERT INTO tenants (name, slug) VALUES ($1, $2) RETURNING id, name, slug',
+      [businessName, slug]
+    )).rows[0];
 
     const newUser = await registerUser(tenant.id, email, password, firstName, lastName, 'owner');
 
@@ -263,15 +274,10 @@ router.post('/signup', async (req, res, next) => {
     });
   } catch (error) {
     if (error.code === '23505') {
-      return res.status(409).json({ status: 'error', message: 'Email already exists' });
+      return res.status(409).json({ status: 'error', message: 'Email or Business ID already exists' });
     }
     next(error);
   }
-});
-
-const ChangePasswordSchema = z.object({
-  currentPassword: z.string().min(1),
-  newPassword: z.string().min(8),
 });
 
 router.post('/change-password', requireAuth, async (req, res, next) => {
@@ -298,5 +304,3 @@ router.post('/change-password', requireAuth, async (req, res, next) => {
 });
 
 export default router;
-
-
