@@ -16,7 +16,7 @@ function baseOptions() {
   const options = {
     httpOnly: true,
     secure: env.COOKIE_SECURE,
-    sameSite: 'strict',
+    sameSite: 'none',
     path: '/api/v1/auth',
     maxAge: MAX_AGE_SECONDS * 1000, // ms
   };
