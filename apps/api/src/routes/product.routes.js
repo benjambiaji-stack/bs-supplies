@@ -1,4 +1,4 @@
-ï»¿import { Router } from 'express';
+import { Router } from 'express';
 import { createProductSchema, updateProductSchema } from '../validators/product.validator.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { requireAdmin, requirePermission } from '../middleware/role.middleware.js';
@@ -34,7 +34,7 @@ router.post('/', requireAuth, requireAdmin, requirePermission('products:create')
       return res.status(400).json({ status: 'error', message: 'Validation failed', errors: parsed.error.errors });
     }
     const d = parsed.data;
-    const brand = d.brand || '';
+    const brand = (d.brand || '').trim();
 
     const result = await req.runWithTenant(async (q) => {
       const sql = `
@@ -136,4 +136,31 @@ router.patch('/:id', requireAuth, requireAdmin, requirePermission('products:edit
   }
 });
 
+
+router.delete('/:id', requireAuth, requireAdmin, requirePermission('products:archive'), attachTenantContext, async (req, res, next) => {
+  try {
+    const result = await req.runWithTenant(async (q) => {
+      const before = await q('SELECT * FROM products WHERE id = $1 AND tenant_id = $2', [req.params.id, req.tenantId]);
+      if (before.rows.length === 0) return { notFound: true };
+      await q('DELETE FROM products WHERE id = $1 AND tenant_id = $2', [req.params.id, req.tenantId]);
+      return { before: before.rows[0] };
+    });
+    if (result.notFound) return res.status(404).json({ status: 'error', message: 'Product not found' });
+    await logAudit({
+      tenantId: req.tenantId, userId: req.user.userId,
+      action: 'product.deleted', entityType: 'product', entityId: req.params.id,
+      beforeData: result.before, afterData: null,
+      ipAddress: req.ip, userAgent: req.headers['user-agent'], requestId: req.id,
+    });
+    res.status(200).json({ status: 'success', message: 'Product deleted' });
+  } catch (error) {
+    if (error.code === '23503') {
+      return res.status(409).json({ status: 'error', message: 'Cannot delete — product has been sold or referenced by stock movements' });
+    }
+    next(error);
+  }
+});
+
 export default router;
+
+

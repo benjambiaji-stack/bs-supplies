@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Plus, Pencil } from 'lucide-react';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useBranch } from '../context/BranchContext';
 
@@ -28,11 +28,19 @@ export default function ProductsPage() {
     onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ['products'] });
       setEditing(null);
-      if (res.merged) {
-        alert(res.message || 'Stock merged into existing product');
-      }
+      if (res.merged) alert(res.message || 'Stock merged into existing product');
     },
   });
+
+  const remove = useMutation({
+    mutationFn: (id) => api(`/products/${id}`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['products'] }),
+  });
+
+  const onDelete = (p) => {
+    if (!confirm(`Delete "${p.name}" (${p.sku})? This cannot be undone.`)) return;
+    remove.mutate(p.id);
+  };
 
   return (
     <div className="space-y-4">
@@ -77,8 +85,9 @@ export default function ProductsPage() {
                   <td className="px-3 py-2 text-right">{p.selling_price}</td>
                   <td className="px-3 py-2 text-right">{p.stock_quantity}</td>
                   <td className="px-3 py-2">{p.is_active ? t('products.active') : t('products.inactive')}</td>
-                  <td className="px-3 py-2 text-right">
+                  <td className="px-3 py-2 text-right flex gap-2 justify-end">
                     <button onClick={() => setEditing(p)} className="text-slate-500 hover:text-slate-900"><Pencil size={14} /></button>
+                    <button onClick={() => onDelete(p)} className="text-slate-500 hover:text-red-600"><Trash2 size={14} /></button>
                   </td>
                 </tr>
               ))}
@@ -119,12 +128,13 @@ function ProductDialog({ initial, defaultBranchId, branches, categories, busy, e
 
   const submit = (e) => {
     e.preventDefault();
+    if (!branchId) { alert('Please select a branch'); return; }
     onSubmit({
       sku, name,
       description: description || undefined,
-      brand: brand || '',
+      brand: brand.trim(),
       categoryId: categoryId || null,
-      branchId: branchId || null,
+      branchId,
       purchasePrice: Number(purchasePrice),
       sellingPrice: Number(sellingPrice),
       stockQuantity: Number(stockQuantity),
@@ -146,18 +156,18 @@ function ProductDialog({ initial, defaultBranchId, branches, categories, busy, e
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description" rows={2}
           className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" />
         <div className="grid grid-cols-2 gap-2">
-          <select value={branchId} onChange={(e) => setBranchId(e.target.value)}
+          <select required value={branchId} onChange={(e) => setBranchId(e.target.value)}
             className="border border-slate-300 rounded-md px-3 py-2 text-sm">
-            <option value="">-- {t('products.category')} --</option>
+            <option value="">-- Branch --</option>
             {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
           <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}
             className="border border-slate-300 rounded-md px-3 py-2 text-sm">
-            <option value="">{t('products.none')}</option>
+            <option value="">-- Category --</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
-        <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder={t('products.brand')}
+        <input required value={brand} onChange={(e) => setBrand(e.target.value)} placeholder={t('products.brand') + ' *'}
           className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" />
         <div className="grid grid-cols-3 gap-2">
           <label className="text-xs text-slate-600">{t('products.purchasePrice')}
