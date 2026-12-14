@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, Users, Package, Layers, Warehouse, Building2, ShoppingCart, BarChart3, FileText, Settings, Shield } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useBranch } from '../../context/BranchContext';
 
 const items = [
   { to: '/dashboard', key: 'nav.dashboard', Icon: LayoutDashboard },
@@ -18,10 +19,13 @@ const items = [
 
 export default function Sidebar() {
   const { t } = useTranslation();
+  const { branchId, branches } = useBranch();
+  const activeBranch = branches.find(b => b.id === branchId);
+  const isToronto = activeBranch?.name.toLowerCase().includes('toronto');
   return (
     <aside className="w-60 shrink-0 border-r border-slate-200 bg-white h-screen sticky top-0 flex flex-col">
-      <div className="h-14 flex items-center px-4 border-b border-slate-200 font-semibold text-slate-800">
-        {t('app.name')}
+      <div className="h-16 flex items-center justify-center border-b border-slate-200 p-2">
+        <img src={isToronto ? '/logos/branch-toronto.png' : '/logos/app-brand.png'} alt="Brand" className="max-h-full max-w-full object-contain" />
       </div>
       <nav className="p-2 space-y-1">
         {items.map(({ to, key, Icon, disabled }) => (
@@ -42,6 +46,7 @@ export default function Sidebar() {
     </aside>
   );
 }
+
 
 
 

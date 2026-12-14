@@ -58,7 +58,8 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 py-8">
       <form onSubmit={onSubmit} className="w-full max-w-md bg-white border border-slate-200 rounded-lg p-6 space-y-3">
-        <h1 className="text-lg font-semibold text-slate-800">{t('signup.title')}</h1>
+        <div className="flex justify-center mb-4"><img src="/logos/login-brand.png" alt="BS Company" className="h-20 object-contain" /></div>
+        <h1 className="text-lg font-semibold text-slate-800 text-center">{t('signup.title')}</h1>
         <input required value={businessName} onChange={(e) => setBusinessName(e.target.value)} placeholder={t('signup.businessName')}
           className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" />
         <input required value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} placeholder="Business ID (e.g. bscompany)"
@@ -91,4 +92,5 @@ export default function SignupPage() {
     </div>
   );
 }
+
 

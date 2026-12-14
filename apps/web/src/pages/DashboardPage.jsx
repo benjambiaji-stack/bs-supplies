@@ -1,4 +1,4 @@
-ï»¿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
@@ -11,11 +11,14 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold text-slate-800">{t('dashboard.title')}</h1>
+      <div className="flex items-center gap-4">
+        <img src="/logos/app-brand.png" alt="BS Company" className="h-12 object-contain" />
+        <h1 className="text-xl font-semibold text-slate-800">{t('dashboard.title')}</h1>
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <Tile label={t('dashboard.revenueToday')} value={summary.data?.total_revenue ?? 'â€”'} />
-        <Tile label={t('dashboard.salesToday')} value={summary.data?.total_sales ?? 'â€”'} />
-        <Tile label={t('dashboard.lowStock')} value={low.data?.length ?? 'â€”'} />
+        <Tile label={t('dashboard.revenueToday')} value={summary.data?.total_revenue ?? '—'} />
+        <Tile label={t('dashboard.salesToday')} value={summary.data?.total_sales ?? '—'} />
+        <Tile label={t('dashboard.lowStock')} value={low.data?.length ?? '—'} />
       </div>
 
       <div className="bg-white border border-slate-200 rounded-lg">
@@ -28,7 +31,7 @@ export default function DashboardPage() {
             {(recent.data || []).slice(0, 5).map((s) => (
               <tr key={s.id} className="border-t border-slate-100">
                 <td className="px-3 py-2 text-slate-600">{new Date(s.created_at).toLocaleString()}</td>
-                <td className="px-3 py-2 text-slate-600">{s.customer_name || 'â€”'}</td>
+                <td className="px-3 py-2 text-slate-600">{s.customer_name || '—'}</td>
                 <td className="px-3 py-2 text-right font-medium">{s.total_amount}</td>
               </tr>
             ))}
@@ -50,3 +53,4 @@ function Tile({ label, value }) {
     </div>
   );
 }
+

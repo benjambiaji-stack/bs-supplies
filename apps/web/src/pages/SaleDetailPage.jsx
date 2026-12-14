@@ -1,4 +1,4 @@
-﻿import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
@@ -24,7 +24,10 @@ export default function SaleDetailPage() {
         <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
           <div className="flex items-start justify-between">
             <div>
+              <div className="flex items-center gap-3 mb-2">
+              <img src="/logos/app-brand.png" alt="BS Company" className="h-10 object-contain" />
               <h1 className="text-lg font-semibold text-slate-800">{t('sales.receipt')}</h1>
+            </div>
               <div className="text-sm text-slate-600">{new Date(q.data.created_at).toLocaleString()}</div>
             </div>
             <div className="text-sm text-slate-600 text-right">
@@ -35,7 +38,7 @@ export default function SaleDetailPage() {
           </div>
           {(q.data.customer_name || q.data.customer_phone) && (
             <div className="text-sm text-slate-700">
-              {q.data.customer_name} {q.data.customer_phone && <span className="text-slate-500">· {q.data.customer_phone}</span>}
+              {q.data.customer_name} {q.data.customer_phone && <span className="text-slate-500">� {q.data.customer_phone}</span>}
             </div>
           )}
           <table className="w-full text-sm">
@@ -71,3 +74,4 @@ export default function SaleDetailPage() {
     </div>
   );
 }
+

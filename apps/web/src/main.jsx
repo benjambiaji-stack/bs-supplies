@@ -7,6 +7,7 @@ import { BranchProvider } from './context/BranchContext';
 import './i18n';
 import './index.css';
 import App from './App';
+import Splash from './components/Splash';
 import { initSentry, Sentry } from './lib/sentry';
 
 initSentry();
@@ -19,12 +20,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <QueryClientProvider client={qc}>
       <BrowserRouter>
         <AuthProvider>
-          <App />
+          <Splash><App /></Splash>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
       </Sentry.ErrorBoundary>
   </React.StrictMode>
 );
+
 
 
