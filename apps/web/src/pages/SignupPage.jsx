@@ -1,13 +1,12 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, setAccessToken } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
 export default function SignupPage() {
   const { t } = useTranslation();
-  const nav = useNavigate();
   const { user } = useAuth();
   const [businessName, setBusinessName] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -17,8 +16,6 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [requestKey, setRequestKey] = useState('');
   const [error, setError] = useState('');
-  const [createdTenantId, setCreatedTenantId] = useState(null);
-  const [createdTenantId, setCreatedTenantId] = useState(null);
   const [createdTenantId, setCreatedTenantId] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -35,8 +32,7 @@ export default function SignupPage() {
         body: JSON.stringify({ businessName, firstName, lastName, email, password }),
       });
       setAccessToken(r.data.token);
-      alert(SUCCESS! Your Business ID is: . Please write this down. You will need it to log in.);
-      window.location.href = '/login';
+      setCreatedTenantId(r.data.tenant.id);
     } catch (err) {
       setError(err.message || t('signup.error'));
     } finally {
@@ -48,22 +44,10 @@ export default function SignupPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 py-8">
         <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg p-6 space-y-4 text-center">
-          <h1 className="text-lg font-semibold text-green-600">Account Created Successfully!</h1>
-          <p className="text-sm text-slate-600">Please save your Business ID. You will need it to log in.</p>
-          <div className="bg-slate-100 p-3 rounded-md font-mono text-sm select-all">{createdTenantId}</div>
-          <button onClick={() => window.location.href='/login'} className="w-full bg-slate-900 text-white rounded-md py-2 text-sm">Go to Login</button>
-        </div>
-      </div>
-    );
-  }
-
-  if (createdTenantId) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 py-8">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg p-6 space-y-4 text-center">
-          <h1 className="text-lg font-semibold text-green-600">Account Created Successfully!</h1>
-          <p className="text-sm text-slate-600">Please save your Business ID. You will need it to log in.</p>
-          <div className="bg-slate-100 p-3 rounded-md font-mono text-sm select-all">{createdTenantId}</div>
+          <h1 className="text-lg font-semibold text-green-600">Account Created Successfully</h1>
+          <p className="text-sm text-slate-600">Please save this Business ID. You will need it to log in.</p>
+          <div className="bg-slate-100 p-3 rounded-md font-mono text-sm select-all break-all">{createdTenantId}</div>
+          <button onClick={() => navigator.clipboard.writeText(createdTenantId)} className="text-xs text-slate-500 hover:text-slate-900">Copy to clipboard</button>
           <button onClick={() => window.location.href='/login'} className="w-full bg-slate-900 text-white rounded-md py-2 text-sm">Go to Login</button>
         </div>
       </div>
@@ -104,8 +88,3 @@ export default function SignupPage() {
     </div>
   );
 }
-
-
-
-
-
