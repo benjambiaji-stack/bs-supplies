@@ -24,8 +24,8 @@ export default function Sidebar() {
   const isToronto = activeBranch?.name.toLowerCase().includes('toronto');
   return (
     <aside className="w-60 shrink-0 border-r border-slate-200 bg-white h-screen sticky top-0 flex flex-col">
-      <div className="h-16 flex items-center justify-center border-b border-slate-200 p-2">
-        <img src={isToronto ? '/logos/branch-toronto.png' : '/logos/app-brand.png'} alt="Brand" className="max-h-full max-w-full object-contain" />
+      <div className="h-24 flex items-center justify-center border-b border-slate-200 p-1">
+        <img src={isToronto ? '/logos/branch-toronto.png' : '/logos/app-brand.png'} alt="Brand" className="max-h-20 max-w-[200px] object-contain" />
       </div>
       <nav className="p-2 space-y-1">
         {items.map(({ to, key, Icon, disabled }) => (
@@ -46,6 +46,7 @@ export default function Sidebar() {
     </aside>
   );
 }
+
 
 
 

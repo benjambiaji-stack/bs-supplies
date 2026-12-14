@@ -29,7 +29,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50">
       <form onSubmit={onSubmit} className="w-full max-w-sm bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-        <div className="flex justify-center mb-4"><img src="/logos/login-brand.png" alt="BS Company" className="h-20 object-contain" /></div>
+        <div className="flex justify-center mb-4"><img src="/logos/login-brand.png" alt="BS Company" className="h-32 object-contain" /></div>
         <h1 className="text-lg font-semibold text-slate-800 text-center">{t('auth.login')}</h1>
         <input value={tenantId} onChange={(e) => setTenantId(e.target.value)} placeholder={t('auth.tenantId')}
           className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" />
@@ -53,6 +53,7 @@ export default function LoginPage() {
     </div>
   );
 }
+
 
 
 

@@ -12,7 +12,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
-        <img src="/logos/app-brand.png" alt="BS Company" className="h-12 object-contain" />
+        <img src="/logos/app-brand.png" alt="BS Company" className="h-20 object-contain" />
         <h1 className="text-xl font-semibold text-slate-800">{t('dashboard.title')}</h1>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -53,4 +53,5 @@ function Tile({ label, value }) {
     </div>
   );
 }
+
 
