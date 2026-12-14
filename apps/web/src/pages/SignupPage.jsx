@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ export default function SignupPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [businessName, setBusinessName] = useState('');
+  const [slug, setSlug] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -29,10 +30,10 @@ export default function SignupPage() {
       const r = await api('/auth/signup', {
         method: 'POST',
         headers: { 'X-Tenant-Request-Key': requestKey },
-        body: JSON.stringify({ businessName, firstName, lastName, email, password }),
+        body: JSON.stringify({ businessName, slug, firstName, lastName, email, password }),
       });
       setAccessToken(r.data.token);
-      setCreatedTenantId(r.data.tenant.id);
+      setCreatedTenantId(slug);
     } catch (err) {
       setError(err.message || t('signup.error'));
     } finally {
@@ -59,6 +60,8 @@ export default function SignupPage() {
       <form onSubmit={onSubmit} className="w-full max-w-md bg-white border border-slate-200 rounded-lg p-6 space-y-3">
         <h1 className="text-lg font-semibold text-slate-800">{t('signup.title')}</h1>
         <input required value={businessName} onChange={(e) => setBusinessName(e.target.value)} placeholder={t('signup.businessName')}
+          className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" />
+        <input required value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} placeholder="Business ID (e.g. bscompany)"
           className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" />
         <div className="grid grid-cols-2 gap-2">
           <input required value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder={t('signup.firstName')}
@@ -88,3 +91,4 @@ export default function SignupPage() {
     </div>
   );
 }
+

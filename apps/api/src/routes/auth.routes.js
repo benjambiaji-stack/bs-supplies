@@ -22,7 +22,7 @@ const verifyOrigin = (req, res, next) => {
 };
 
 const LoginSchema = z.object({
-  tenantId: z.string().uuid('tenantId must be a valid UUID'),
+  tenantId: z.string().min(1, 'Business ID required'),
   email: z.string().email('Valid email required'),
   password: z.string().min(1, 'Password required'),
 });
@@ -50,8 +50,18 @@ router.post('/login', async (req, res, next) => {
       });
     }
     const { tenantId, email, password } = parsed.data;
+    
+    // Resolve slug -> UUID if needed
+    const { query } = await import('../config/db.js');
+    let resolvedTenantId = tenantId;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) {
+      const t = await query('SELECT id FROM tenants WHERE slug = ', [tenantId]);
+      if (t.rows.length === 0) return res.status(401).json({ status: 'error', message: 'Invalid email or password' });
+      resolvedTenantId = t.rows[0].id;
+    }
+
     const authData = await loginUser({
-      tenantId,
+      tenantId: resolvedTenantId,
       email,
       password,
       userAgent: req.headers['user-agent'],
@@ -206,6 +216,7 @@ router.get('/users', requireAuth, requireAdmin, async (req, res, next) => {
 
 const SignupSchema = z.object({
   businessName: z.string().min(2).max(255),
+  slug: z.string().min(3).max(50).regex(/^[a-z0-9-]+$/),
   email: z.string().email(),
   password: z.string().min(8),
   firstName: z.string().min(1).max(100),
@@ -287,3 +298,5 @@ router.post('/change-password', requireAuth, async (req, res, next) => {
 });
 
 export default router;
+
+
