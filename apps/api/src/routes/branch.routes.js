@@ -11,7 +11,7 @@ router.get('/', requireAuth, attachTenantContext, async (req, res, next) => {
   try {
     const rows = await req.runWithTenant(async (q) => {
       const r = await q(
-        `SELECT id, name, code, address, phone, email, is_active, is_default, created_at, updated_at
+        `SELECT id, name, code, address, phone, email, is_active, is_default, logo_url, created_at, updated_at
            FROM branches WHERE tenant_id = $1 ORDER BY is_default DESC, name ASC`,
         [req.tenantId]
       );
@@ -29,10 +29,10 @@ router.post('/', requireAuth, requireAdmin, requirePermission('branches:manage')
     const row = await req.runWithTenant(async (q) => {
       if (d.isDefault) await q(`UPDATE branches SET is_default = false WHERE tenant_id = $1 AND is_default = true`, [req.tenantId]);
       const r = await q(
-        `INSERT INTO branches (tenant_id, name, code, address, phone, email, is_active, is_default)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
-         RETURNING id, name, code, address, phone, email, is_active, is_default, created_at, updated_at`,
-        [req.tenantId, d.name, d.code, d.address || null, d.phone || null, d.email || null, d.isActive, d.isDefault]
+        `INSERT INTO branches (tenant_id, name, code, address, phone, email, is_active, is_default, logo_url)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+         RETURNING id, name, code, address, phone, email, is_active, is_default, logo_url, created_at, updated_at`,
+        [req.tenantId, d.name, d.code, d.address || null, d.phone || null, d.email || null, d.isActive, d.isDefault, d.logoUrl || null]
       );
       return r.rows[0];
     });
@@ -54,7 +54,7 @@ router.patch('/:id', requireAuth, requireAdmin, attachTenantContext, async (req,
     const parsed = updateBranchSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ status: 'error', message: 'Validation failed', errors: parsed.error.errors });
     const d = parsed.data;
-    const fieldMap = { name: 'name', code: 'code', address: 'address', phone: 'phone', email: 'email', isActive: 'is_active', isDefault: 'is_default' };
+    const fieldMap = { name: 'name', code: 'code', address: 'address', phone: 'phone', email: 'email', isActive: 'is_active', isDefault: 'is_default', logoUrl: 'logo_url' };
     const sets = []; const vals = [];
     for (const k of Object.keys(fieldMap)) {
       if (d[k] !== undefined) { sets.push(`${fieldMap[k]} = $${vals.length + 1}`); vals.push(d[k]); }
@@ -68,7 +68,7 @@ router.patch('/:id', requireAuth, requireAdmin, attachTenantContext, async (req,
       const r = await q(
         `UPDATE branches SET ${sets.join(', ')}, updated_at = current_timestamp
          WHERE tenant_id = $${vals.length - 1} AND id = $${vals.length}
-         RETURNING id, name, code, address, phone, email, is_active, is_default, created_at, updated_at`,
+         RETURNING id, name, code, address, phone, email, is_active, is_default, logo_url, created_at, updated_at`,
         vals
       );
       return { before: before.rows[0], after: r.rows[0] };
@@ -88,5 +88,6 @@ router.patch('/:id', requireAuth, requireAdmin, attachTenantContext, async (req,
 });
 
 export default router;
+
 
 

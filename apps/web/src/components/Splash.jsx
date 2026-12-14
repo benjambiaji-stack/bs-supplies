@@ -1,13 +1,8 @@
-﻿import { useState, useEffect } from 'react';
+﻿import { useAuth } from '../context/AuthContext';
 
 export default function Splash({ children }) {
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (loading) {
+  const { booting } = useAuth();
+  if (booting) {
     return (
       <div className="fixed inset-0 bg-slate-900 flex flex-col items-center justify-center z-[9999]">
         <div className="relative flex items-center justify-center">

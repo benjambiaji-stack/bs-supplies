@@ -1,4 +1,4 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
 
 export const createBranchSchema = z.object({
   name: z.string().min(2).max(255),
@@ -8,6 +8,8 @@ export const createBranchSchema = z.object({
   email: z.string().email().optional().nullable(),
   isActive: z.boolean().optional().default(true),
   isDefault: z.boolean().optional().default(false),
+  logoUrl: z.string().max(255).optional().nullable(),
 });
 
 export const updateBranchSchema = createBranchSchema.partial();
+

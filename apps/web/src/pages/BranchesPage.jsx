@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Plus, Pencil } from 'lucide-react';
@@ -48,7 +48,7 @@ export default function BranchesPage() {
                   <td className="px-3 py-2 font-mono text-xs">{b.code}</td>
                   <td className="px-3 py-2 text-slate-600">{b.phone || t('branches.none')}</td>
                   <td className="px-3 py-2">{b.is_active ? t('branches.active') : t('branches.none')}</td>
-                  <td className="px-3 py-2">{b.is_default ? '✓' : ''}</td>
+                  <td className="px-3 py-2">{b.is_default ? '?' : ''}</td>
                   <td className="px-3 py-2 text-right"><button onClick={() => setEditing(b)} className="text-slate-500 hover:text-slate-900"><Pencil size={14} /></button></td>
                 </tr>
               ))}
@@ -75,6 +75,7 @@ function BranchDialog({ initial, busy, error, onCancel, onSubmit }) {
   const [email, setEmail] = useState(initial.email || '');
   const [isActive, setIsActive] = useState(initial.is_active ?? true);
   const [isDefault, setIsDefault] = useState(initial.is_default ?? false);
+  const [logoUrl, setLogoUrl] = useState(initial.logo_url || '');
 
   const submit = (e) => {
     e.preventDefault();
@@ -105,6 +106,7 @@ function BranchDialog({ initial, busy, error, onCancel, onSubmit }) {
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('branches.email')}
             className="border border-slate-300 rounded-md px-3 py-2 text-sm" />
         </div>
+        <input value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="Logo path (e.g. /logos/branch-toronto.png)" className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" />
         <div className="flex gap-4 text-sm">
           <label className="flex items-center gap-2"><input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} /> {t('branches.active')}</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} /> {t('branches.setDefault')}</label>
@@ -120,3 +122,4 @@ function BranchDialog({ initial, busy, error, onCancel, onSubmit }) {
     </div>
   );
 }
+
