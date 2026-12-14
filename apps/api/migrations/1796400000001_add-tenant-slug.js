@@ -1,9 +1,9 @@
 ﻿export const up = (pgm) => {
-  pgm.addColumn('tenants', 'slug', { type: 'varchar(50)' });
-  pgm.createIndex('tenants', 'slug', { unique: true, where: 'slug IS NOT NULL' });
+  pgm.sql('ALTER TABLE tenants ADD COLUMN slug varchar(50)');
+  pgm.sql('CREATE UNIQUE INDEX tenants_slug_unique ON tenants (slug) WHERE slug IS NOT NULL');
 };
 
 export const down = (pgm) => {
-  pgm.dropIndex('tenants', 'slug');
-  pgm.dropColumn('tenants', 'slug');
+  pgm.sql('DROP INDEX IF EXISTS tenants_slug_unique');
+  pgm.sql('ALTER TABLE tenants DROP COLUMN IF EXISTS slug');
 };
