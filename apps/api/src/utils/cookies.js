@@ -1,13 +1,4 @@
-// Cookie helpers for the refresh token.
-//
-// Cookie attributes:
-//   HttpOnly      — JavaScript cannot read it (XSS-resistant)
-//   Secure        — only sent over HTTPS (disabled in development)
-//   SameSite=Strict — not sent on cross-site requests (CSRF-resistant)
-//   Path=/api/v1/auth — only sent to auth endpoints (minimal exposure)
-//   Max-Age       — matches refresh token TTL (7 days default)
-
-import env from '../config/env.js';
+﻿import env from '../config/env.js';
 
 const COOKIE_NAME = 'bs_refresh_token';
 const MAX_AGE_SECONDS = env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60;
@@ -18,11 +9,12 @@ function baseOptions() {
     secure: env.COOKIE_SECURE,
     sameSite: 'none',
     path: '/api/v1/auth',
-    maxAge: MAX_AGE_SECONDS * 1000, // ms
+    maxAge: MAX_AGE_SECONDS * 1000,
   };
-  if (env.COOKIE_DOMAIN) {
-    options.domain = env.COOKIE_DOMAIN;
-  }
+  // Do NOT set Domain: on shared hosts (.onrender.com), the Public Suffix List
+  // blocks setting a Domain cookie. A host-only cookie is what we want —
+  // the browser stores it for the API host and sends it on every cross-origin
+  // fetch to that host (credentials: 'include').
   return options;
 }
 
