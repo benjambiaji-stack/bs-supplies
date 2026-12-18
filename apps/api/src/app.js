@@ -14,6 +14,8 @@ import {
   logoutLimiter,
 } from './middleware/rate-limit.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { initSentry } from './config/sentry.js';
 
 import tenantRoutes from './routes/tenant.routes.js';
@@ -95,12 +97,26 @@ app.use('/api/v1/sales', saleRoutes);
 app.use('/api/v1/reports', reportRoutes);
 app.use('/api/v1/audit-logs', auditLogsRoutes);
 
+// Serve the React build if present (production / combined deployment).
+// The web app is built into apps/web/dist and copied into the Docker image.
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const webDist = path.resolve(__dirname, '../../web/dist');
+app.use(express.static(webDist, { index: false }));
+
+// SPA fallback: any non-API GET returns index.html so React Router handles it.
+app.get(/^(?!\/api\/).*/, (req, res, next) => {
+  res.sendFile(path.join(webDist, 'index.html'), (err) => {
+    if (err) next();
+  });
+});
+
 app.use(notFoundHandler);
 app.use(errorHandler);
 
 console.log(`BS Supplies API starting (env=${env.NODE_ENV}, port=${env.API_PORT})`);
 
 export default app;
+
 
 
 
