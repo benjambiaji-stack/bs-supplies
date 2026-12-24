@@ -1,4 +1,4 @@
-ï»¿import { query } from '../config/db.js';
+import { query } from '../config/db.js';
 import { withTenantContext } from '../config/tenant-db.js';
 import { logger } from '../utils/logger.js';
 import {
@@ -50,15 +50,28 @@ export async function validateAndRotateRefresh({ refreshToken, userAgent, ipAddr
     const session = result.rows[0];
 
     if (session.revoked_at) {
-      await q(
-        `UPDATE user_sessions
-         SET revoked_at = now(), revoked_reason = 'theft_detected'
-         WHERE user_id = $1 AND revoked_at IS NULL`,
-        [session.user_id]
-      );
-      logger.warn('refresh_token_theft_detected', {
-        userId: session.user_id, tenantId: session.tenant_id, attemptedSessionId: session.id,
+      // Reuse detection — but don't blindly revoke all sessions.
+      // Same IP + same user-agent = likely innocent double-refresh (e.g. F5 spam).
+      // Different IP or UA = real theft signal — revoke everything.
+      const sameIp = session.ip_address && ipAddress && session.ip_address === ipAddress;
+      const sameUa = session.user_agent && userAgent && session.user_agent === userAgent;
+      const suspicious = !sameIp || !sameUa;
+
+      logger.warn('refresh_token_reuse_detected', {
+        userId: session.user_id, tenantId: session.tenant_id,
+        attemptedSessionId: session.id, suspicious,
+        originalIp: session.ip_address, currentIp: ipAddress,
+        originalUa: session.user_agent, currentUa: userAgent,
       });
+
+      if (suspicious) {
+        await q(
+          `UPDATE user_sessions
+           SET revoked_at = now(), revoked_reason = 'theft_detected'
+           WHERE user_id = $1 AND revoked_at IS NULL`,
+          [session.user_id]
+        );
+      }
       const err = new Error('Refresh token reuse detected'); err.code = 'theft'; throw err;
     }
 
@@ -135,3 +148,4 @@ export async function recordLoginAttempt({
     logger.error('login_history_write_failed', { message: err.message });
   }
 }
+
