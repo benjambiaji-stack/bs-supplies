@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+﻿const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 let accessToken = null;
 let onAuthLost = null;
@@ -7,31 +7,40 @@ export function setAccessToken(t) { accessToken = t; }
 export function getAccessToken() { return accessToken; }
 export function setOnAuthLost(fn) { onAuthLost = fn; }
 
-// Serialize refresh calls. The server rotates the refresh token on every use �
-// two concurrent refresh calls using the same token trigger theft detection.
 let refreshPromise = null;
+
+function doRefresh() {
+  return fetch(`${BASE}/auth/refresh`, {
+    method: 'POST',
+    credentials: 'include',
+  }).then(async (r) => {
+    if (!r.ok) throw new Error('refresh failed');
+    const body = await r.json();
+    accessToken = body.data?.token ?? null;
+    return accessToken;
+  });
+}
 
 export function refreshAccessToken() {
   if (refreshPromise) return refreshPromise;
+
   refreshPromise = (async () => {
     try {
-      const r = await fetch(`${BASE}/auth/refresh`, {
-        method: 'POST',
-        credentials: 'include',
-      });
-      if (!r.ok) throw new Error('refresh failed');
-      const body = await r.json();
-      accessToken = body.data?.token ?? null;
-      return accessToken;
-    } catch (e) {
-      accessToken = null;
-      throw e;
+      return await doRefresh();
+    } catch (firstErr) {
+      // A rapid F5 can replay an already-rotated cookie. Retry once —
+      // the browser will have the newer cookie from the first response.
+      try {
+        return await doRefresh();
+      } catch (secondErr) {
+        accessToken = null;
+        throw secondErr;
+      }
     }
   })();
-  // Keep the promise cached for 500ms after it resolves so concurrent callers
-  // share the same result instead of firing a second refresh.
+
   refreshPromise.finally(() => {
-    setTimeout(() => { refreshPromise = null; }, 5000);
+    setTimeout(() => { refreshPromise = null; }, 2000);
   });
   return refreshPromise;
 }
@@ -71,4 +80,3 @@ export async function api(path, options = {}) {
     throw err;
   }
 }
-
