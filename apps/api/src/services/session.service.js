@@ -15,18 +15,14 @@ export async function createSession({ userId, tenantId, userAgent, ipAddress }) 
   const refreshToken = generateRefreshToken(tenantId);
   const tokenHash = hashRefreshToken(refreshToken);
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
-
   const sessionId = await withTenantContext(tenantId, async (q) => {
     const r = await q(
-      `INSERT INTO user_sessions
-         (user_id, tenant_id, refresh_token_hash, user_agent, ip_address, expires_at)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING id`,
+      `INSERT INTO user_sessions (user_id, tenant_id, refresh_token_hash, user_agent, ip_address, expires_at)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
       [userId, tenantId, tokenHash, userAgent || null, ipAddress || null, expiresAt]
     );
     return r.rows[0].id;
   });
-
   return { sessionId, refreshToken, expiresAt };
 }
 
@@ -39,7 +35,7 @@ export async function validateAndRotateRefresh({ refreshToken, userAgent, ipAddr
 
   return await withTenantContext(tenantId, async (q) => {
     const result = await q(
-      `SELECT id, user_id, tenant_id, expires_at, revoked_at, ip_address, user_agent
+      `SELECT id, user_id, tenant_id, expires_at, revoked_at, revoked_reason, ip_address, user_agent
        FROM user_sessions WHERE refresh_token_hash = $1`,
       [tokenHash]
     );
@@ -49,6 +45,13 @@ export async function validateAndRotateRefresh({ refreshToken, userAgent, ipAddr
     const session = result.rows[0];
 
     if (session.revoked_at) {
+      // A previously ROTATED token is not theft — it was legitimately used once.
+      // Reject as 'invalid' so the client can retry with the newer cookie if it has one.
+      if (session.revoked_reason === 'rotated') {
+        const err = new Error('Refresh token already rotated');
+        err.code = 'invalid';
+        throw err;
+      }
       const sameIp = session.ip_address && ipAddress && session.ip_address === ipAddress;
       const sameUa = session.user_agent && userAgent && session.user_agent === userAgent;
       const suspicious = !sameIp || !sameUa;
@@ -80,8 +83,6 @@ export async function validateAndRotateRefresh({ refreshToken, userAgent, ipAddr
     }
     const user = userResult.rows[0];
 
-    // Only rotate when the session is near expiry (>50% of TTL consumed).
-    // Rapid F5s / refreshes reuse the same cookie — no theft false positives.
     const remaining = new Date(session.expires_at).getTime() - Date.now();
     if (remaining > ROTATE_AT_REMAINING_MS) {
       return {
@@ -89,11 +90,10 @@ export async function validateAndRotateRefresh({ refreshToken, userAgent, ipAddr
         userId: user.id,
         tenantId: session.tenant_id,
         role: user.role,
-        newRefreshToken: refreshToken,  // same token
+        newRefreshToken: refreshToken,
       };
     }
 
-    // Near expiry — rotate to a fresh token
     await q(
       `UPDATE user_sessions SET revoked_at = now(), revoked_reason = 'rotated' WHERE id = $1`,
       [session.id]
@@ -102,10 +102,8 @@ export async function validateAndRotateRefresh({ refreshToken, userAgent, ipAddr
     const newHash = hashRefreshToken(newRefreshToken);
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
     const inserted = await q(
-      `INSERT INTO user_sessions
-         (user_id, tenant_id, refresh_token_hash, user_agent, ip_address, expires_at)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING id`,
+      `INSERT INTO user_sessions (user_id, tenant_id, refresh_token_hash, user_agent, ip_address, expires_at)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
       [session.user_id, session.tenant_id, newHash, userAgent || null, ipAddress || null, expiresAt]
     );
     return {
@@ -123,7 +121,6 @@ export async function revokeSessionByToken(refreshToken) {
   const tenantId = extractTenantIdFromRefreshToken(refreshToken);
   if (!tenantId) return false;
   const tokenHash = hashRefreshToken(refreshToken);
-
   return await withTenantContext(tenantId, async (q) => {
     const result = await q(
       `UPDATE user_sessions
