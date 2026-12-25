@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -17,16 +17,15 @@ const qc = new QueryClient({ defaultOptions: { queries: { retry: false, refetchO
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <Sentry.ErrorBoundary fallback={({ error }) => (<div className="p-6 text-red-600">Something went wrong: {error.message}</div>)}>
-    <QueryClientProvider client={qc}>
-      <BrowserRouter>
-        <AuthProvider>
-          <Splash><App /></Splash>
-        </AuthProvider>
-      </BrowserRouter>
-    </QueryClientProvider>
-      </Sentry.ErrorBoundary>
+      <QueryClientProvider client={qc}>
+        <BrowserRouter>
+          <AuthProvider>
+            <BranchProvider>
+              <Splash><App /></Splash>
+            </BranchProvider>
+          </AuthProvider>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </Sentry.ErrorBoundary>
   </React.StrictMode>
 );
-
-
-

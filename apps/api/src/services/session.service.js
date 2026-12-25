@@ -1,4 +1,4 @@
-import { query } from '../config/db.js';
+ï»¿import { query } from '../config/db.js';
 import { withTenantContext } from '../config/tenant-db.js';
 import { logger } from '../utils/logger.js';
 import {
@@ -9,6 +9,7 @@ import {
 import env from '../config/env.js';
 
 const SESSION_TTL_MS = env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000;
+const ROTATE_AT_REMAINING_MS = SESSION_TTL_MS / 2;
 
 export async function createSession({ userId, tenantId, userAgent, ipAddress }) {
   const refreshToken = generateRefreshToken(tenantId);
@@ -32,15 +33,13 @@ export async function createSession({ userId, tenantId, userAgent, ipAddress }) 
 export async function validateAndRotateRefresh({ refreshToken, userAgent, ipAddress }) {
   const tenantId = extractTenantIdFromRefreshToken(refreshToken);
   if (!tenantId) {
-    const err = new Error('Invalid refresh token');
-    err.code = 'invalid';
-    throw err;
+    const err = new Error('Invalid refresh token'); err.code = 'invalid'; throw err;
   }
   const tokenHash = hashRefreshToken(refreshToken);
 
   return await withTenantContext(tenantId, async (q) => {
     const result = await q(
-      `SELECT id, user_id, tenant_id, expires_at, revoked_at
+      `SELECT id, user_id, tenant_id, expires_at, revoked_at, ip_address, user_agent
        FROM user_sessions WHERE refresh_token_hash = $1`,
       [tokenHash]
     );
@@ -50,20 +49,13 @@ export async function validateAndRotateRefresh({ refreshToken, userAgent, ipAddr
     const session = result.rows[0];
 
     if (session.revoked_at) {
-      // Reuse detection — but don't blindly revoke all sessions.
-      // Same IP + same user-agent = likely innocent double-refresh (e.g. F5 spam).
-      // Different IP or UA = real theft signal — revoke everything.
       const sameIp = session.ip_address && ipAddress && session.ip_address === ipAddress;
       const sameUa = session.user_agent && userAgent && session.user_agent === userAgent;
       const suspicious = !sameIp || !sameUa;
-
       logger.warn('refresh_token_reuse_detected', {
         userId: session.user_id, tenantId: session.tenant_id,
         attemptedSessionId: session.id, suspicious,
-        originalIp: session.ip_address, currentIp: ipAddress,
-        originalUa: session.user_agent, currentUa: userAgent,
       });
-
       if (suspicious) {
         await q(
           `UPDATE user_sessions
@@ -88,15 +80,27 @@ export async function validateAndRotateRefresh({ refreshToken, userAgent, ipAddr
     }
     const user = userResult.rows[0];
 
+    // Only rotate when the session is near expiry (>50% of TTL consumed).
+    // Rapid F5s / refreshes reuse the same cookie â€” no theft false positives.
+    const remaining = new Date(session.expires_at).getTime() - Date.now();
+    if (remaining > ROTATE_AT_REMAINING_MS) {
+      return {
+        sessionId: session.id,
+        userId: user.id,
+        tenantId: session.tenant_id,
+        role: user.role,
+        newRefreshToken: refreshToken,  // same token
+      };
+    }
+
+    // Near expiry â€” rotate to a fresh token
     await q(
       `UPDATE user_sessions SET revoked_at = now(), revoked_reason = 'rotated' WHERE id = $1`,
       [session.id]
     );
-
     const newRefreshToken = generateRefreshToken(session.tenant_id);
     const newHash = hashRefreshToken(newRefreshToken);
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
-
     const inserted = await q(
       `INSERT INTO user_sessions
          (user_id, tenant_id, refresh_token_hash, user_agent, ip_address, expires_at)
@@ -104,7 +108,6 @@ export async function validateAndRotateRefresh({ refreshToken, userAgent, ipAddr
        RETURNING id`,
       [session.user_id, session.tenant_id, newHash, userAgent || null, ipAddress || null, expiresAt]
     );
-
     return {
       sessionId: inserted.rows[0].id,
       userId: user.id,
@@ -148,4 +151,3 @@ export async function recordLoginAttempt({
     logger.error('login_history_write_failed', { message: err.message });
   }
 }
-
