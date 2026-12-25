@@ -23,13 +23,10 @@ function doRefresh() {
 
 export function refreshAccessToken() {
   if (refreshPromise) return refreshPromise;
-
   refreshPromise = (async () => {
     try {
       return await doRefresh();
     } catch (firstErr) {
-      // A rapid F5 can replay an already-rotated cookie. Retry once —
-      // the browser will have the newer cookie from the first response.
       try {
         return await doRefresh();
       } catch (secondErr) {
@@ -38,7 +35,6 @@ export function refreshAccessToken() {
       }
     }
   })();
-
   refreshPromise.finally(() => {
     setTimeout(() => { refreshPromise = null; }, 2000);
   });
@@ -55,6 +51,7 @@ export async function api(path, options = {}) {
   try {
     let res = await fetch(`${BASE}${path}`, {
       credentials: 'include',
+      cache: 'no-store',
       ...options,
       headers,
       signal: controller.signal,
@@ -71,9 +68,14 @@ export async function api(path, options = {}) {
       }
     }
 
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw Object.assign(new Error(body?.message || 'request failed'), { status: res.status, body });
-    return body;
+    // 304 Not Modified is still a successful response — the browser serves
+    // the cached body. Treat it as OK.
+    if (!res.ok && res.status !== 304) {
+      const body = await res.json().catch(() => ({}));
+      throw Object.assign(new Error(body?.message || 'request failed'), { status: res.status, body });
+    }
+
+    return res.json();
   } catch (err) {
     clearTimeout(timeoutId);
     if (err.name === 'AbortError') throw new Error('Server is waking up. Please try again.');
