@@ -1,4 +1,4 @@
-﻿const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 let accessToken = null;
 let onAuthLost = null;
@@ -68,13 +68,14 @@ export async function api(path, options = {}) {
       }
     }
 
-    // 304 Not Modified is still a successful response — the browser serves
+    // 304 Not Modified is still a successful response � the browser serves
     // the cached body. Treat it as OK.
     if (!res.ok && res.status !== 304) {
       const body = await res.json().catch(() => ({}));
       throw Object.assign(new Error(body?.message || 'request failed'), { status: res.status, body });
     }
 
+    if (res.status === 304) { const t = await res.text(); return t ? JSON.parse(t) : {}; }
     return res.json();
   } catch (err) {
     clearTimeout(timeoutId);
@@ -82,3 +83,4 @@ export async function api(path, options = {}) {
     throw err;
   }
 }
+
