@@ -1,4 +1,4 @@
-﻿import { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -58,8 +58,8 @@ export default function SalesPage() {
                       {new Date(s.created_at).toLocaleString()}
                     </Link>
                   </td>
-                  <td className="px-3 py-2 text-slate-600">{s.branch_name || '—'}</td>
-                  <td className="px-3 py-2 text-slate-600">{s.customer_name || '—'}</td>
+                  <td className="px-3 py-2 text-slate-600">{s.branch_name || '�'}</td>
+                  <td className="px-3 py-2 text-slate-600">{s.customer_name || '�'}</td>
                   <td className="px-3 py-2 text-right">{s.item_count}</td>
                   <td className="px-3 py-2 text-right font-medium">{s.total_amount}</td>
                   <td className="px-3 py-2">{s.payment_method}</td>
@@ -84,6 +84,7 @@ export default function SalesPage() {
 
 function NewSaleDialog({ busy, error, onCancel, onSubmit }) {
   const { t } = useTranslation();
+  const { branchId } = useBranch();
   const [search, setSearch] = useState('');
   const [cart, setCart] = useState([]);
   const [paymentMethod, setPaymentMethod] = useState('cash');
@@ -121,6 +122,7 @@ function NewSaleDialog({ busy, error, onCancel, onSubmit }) {
       paymentMethod,
       customerName: customerName || undefined,
       customerPhone: customerPhone || undefined,
+      branchId: branchId || undefined,
     });
   };
 
@@ -137,7 +139,7 @@ function NewSaleDialog({ busy, error, onCancel, onSubmit }) {
             <button key={p.id} onClick={() => add(p)}
               className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 border-b border-slate-100 last:border-0 flex justify-between">
               <span>{p.name} <span className="text-slate-400 font-mono text-xs">{p.sku}</span></span>
-              <span className="text-slate-600">{p.selling_price} · {p.stock_quantity} {t('products.stock')}</span>
+              <span className="text-slate-600">{p.selling_price} � {p.stock_quantity} {t('products.stock')}</span>
             </button>
           ))}
         </div>
@@ -186,3 +188,4 @@ function NewSaleDialog({ busy, error, onCancel, onSubmit }) {
     </div>
   );
 }
+
