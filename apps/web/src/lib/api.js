@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+﻿const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 let accessToken = null;
 let onAuthLost = null;
@@ -53,8 +53,7 @@ export async function api(path, options = {}) {
   const timeoutId = setTimeout(() => controller.abort(), 60000);
 
   try {
-    const sep = path.includes('?') ? '&' : '?';
-    let res = await fetch(`${BASE}${path}${sep}_t=${Date.now()}`, {
+    let res = await fetch(`${BASE}${path}`, {
       credentials: 'same-origin',
       cache: 'no-store',
       ...options,
@@ -85,4 +84,3 @@ export async function api(path, options = {}) {
     throw err;
   }
 }
-
