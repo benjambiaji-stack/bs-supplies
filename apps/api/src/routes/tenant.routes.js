@@ -3,13 +3,14 @@ import { createTenantSchema } from '../validators/tenant.validator.js';
 import { createTenant } from '../repositories/tenant.repository.js';
 import { query } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
+import { tenantLimiter } from '../middleware/rate-limit.middleware.js';
 
 const router = Router();
 
 const TENANT_REQUEST_KEY =
   process.env.TENANT_REQUEST_KEY || 'dev-tenant-signup-key-do-not-use-in-prod';
 
-router.post('/', async (req, res, next) => {
+router.post('/', tenantLimiter, async (req, res, next) => {
   try {
     const provided = req.header('X-Tenant-Request-Key');
     if (!provided || provided !== TENANT_REQUEST_KEY) {

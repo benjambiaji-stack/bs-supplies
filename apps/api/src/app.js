@@ -86,7 +86,7 @@ app.use('/api/v1/auth/refresh', refreshLimiter);
 app.use('/api/v1/auth/logout', logoutLimiter);
 app.use('/api/v1/auth', authLimiter, authRoutes);
 
-app.use('/api/v1/tenants', tenantLimiter, tenantRoutes);
+app.use('/api/v1/tenants', tenantRoutes);
 app.use('/api/v1/products', productRoutes);
 app.use('/api/v1/categories', categoryRoutes);
 app.use('/api/v1/user-preferences', preferencesRoutes);
@@ -116,6 +116,7 @@ app.use(errorHandler);
 console.log(`BS Supplies API starting (env=${env.NODE_ENV}, port=${env.API_PORT})`);
 
 export default app;
+
 
 
 
