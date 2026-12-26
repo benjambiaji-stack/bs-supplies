@@ -10,9 +10,10 @@ export function BranchProvider({ children }) {
   const { user, booting } = useAuth();
   const [branchId, setBranchId] = useState(localStorage.getItem('branchId') || '');
   const q = useQuery({
-    queryKey: ['branches'],
+    queryKey: ['branches', user?.id || 'anon'],
     queryFn: async () => (await api('/branches')).data,
     enabled: !booting && !!user,
+    retry: false,
   });
 
   useEffect(() => { localStorage.setItem('branchId', branchId); }, [branchId]);
