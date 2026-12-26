@@ -44,10 +44,11 @@ router.get('/me', requireAuth, async (req, res, next) => {
     if (result.rows.length === 0) {
       return res.status(404).json({ status: 'error', message: 'Tenant not found' });
     }
-    res.status(200).json({ status: 'success', data: result.rows[0] });
+    res.status(200).json({ status: 'success', data: { ...result.rows[0], role: req.user.role, userId: req.user.userId, email: req.user.email } });
   } catch (error) {
     next(error);
   }
 });
 
 export default router;
+
