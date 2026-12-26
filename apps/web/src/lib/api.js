@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+ï»¿const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 let accessToken = null;
 let onAuthLost = null;
@@ -12,9 +12,13 @@ let refreshPromise = null;
 function doRefresh() {
   return fetch(`${BASE}/auth/refresh`, {
     method: 'POST',
-    credentials: 'include',
+    credentials: 'same-origin',
+    cache: 'no-store',
   }).then(async (r) => {
-    if (!r.ok) throw new Error('refresh failed');
+    if (!r.ok) {
+      const b = await r.json().catch(() => ({}));
+      throw Object.assign(new Error(b?.message || 'refresh failed'), { status: r.status, body: b });
+    }
     const body = await r.json();
     accessToken = body.data?.token ?? null;
     return accessToken;
@@ -49,8 +53,9 @@ export async function api(path, options = {}) {
   const timeoutId = setTimeout(() => controller.abort(), 60000);
 
   try {
-    let res = await fetch(`${BASE}${path}`, {
-      credentials: 'include',
+    const sep = path.includes('?') ? '&' : '?';
+    let res = await fetch(`${BASE}${path}${sep}_t=${Date.now()}`, {
+      credentials: 'same-origin',
       cache: 'no-store',
       ...options,
       headers,
@@ -68,14 +73,11 @@ export async function api(path, options = {}) {
       }
     }
 
-    // 304 Not Modified is still a successful response — the browser serves
-    // the cached body. Treat it as OK.
     if (!res.ok && res.status !== 304) {
       const body = await res.json().catch(() => ({}));
       throw Object.assign(new Error(body?.message || 'request failed'), { status: res.status, body });
     }
-
-    if (res.status === 304) { const t = await res.text(); return t ? JSON.parse(t) : {}; }
+    if (res.status === 304) return {};
     return res.json();
   } catch (err) {
     clearTimeout(timeoutId);
@@ -83,4 +85,3 @@ export async function api(path, options = {}) {
     throw err;
   }
 }
-
