@@ -1,4 +1,4 @@
-﻿const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+const BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 let accessToken = null;
 let onAuthLost = null;
@@ -85,3 +85,4 @@ export async function api(path, options = {}) {
     throw err;
   }
 }
+
