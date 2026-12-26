@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+﻿import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { api, setAccessToken, setOnAuthLost, refreshAccessToken } from '../lib/api';
 
 const Ctx = createContext(null);
@@ -35,10 +35,9 @@ export function AuthProvider({ children }) {
     setAccessToken(r.data.token);
     const me = await api('/tenants/me');
     setUser(me.data);
+    setBooting(false);
     try { const p = (await api('/user-preferences')).data; if (p.language) (await import('../i18n')).default.changeLanguage(p.language); } catch {}
   }, []);
 
   return <Ctx.Provider value={{ user, booting, login, logout }}>{children}</Ctx.Provider>;
 }
-
-
