@@ -1,4 +1,4 @@
-﻿import { query } from '../config/db.js';
+import { query } from '../config/db.js';
 import { withTenantContext } from '../config/tenant-db.js';
 import { logger } from '../utils/logger.js';
 import {
@@ -45,7 +45,7 @@ export async function validateAndRotateRefresh({ refreshToken, userAgent, ipAddr
     const session = result.rows[0];
 
     if (session.revoked_at) {
-      // A previously ROTATED token is not theft — it was legitimately used once.
+      // A previously ROTATED token is not theft � it was legitimately used once.
       // Reject as 'invalid' so the client can retry with the newer cookie if it has one.
       if (session.revoked_reason === 'rotated') {
         const err = new Error('Refresh token already rotated');
@@ -148,3 +148,4 @@ export async function recordLoginAttempt({
     logger.error('login_history_write_failed', { message: err.message });
   }
 }
+
