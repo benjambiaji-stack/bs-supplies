@@ -9,10 +9,14 @@ const pool = new Pool({
   database: env.PGDATABASE,
   user: env.PGUSER,
   password: env.PGPASSWORD,
-  ssl: env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
-  max: 5,
-  idleTimeoutMillis: 30000,
+  // Bigger pool — multiple tabs, chat polling, dashboard all share this
+  max: 20,
+  // Longer idle timeout — avoid connection teardown/reconnect churn
+  idleTimeoutMillis: 60000,
+  // Longer acquire timeout — under load, give the pool time to hand out a connection
   connectionTimeoutMillis: 10000,
+  // SSL for Render
+  ssl: env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
 });
 
 export const query = (text, params) => pool.query(text, params);

@@ -301,7 +301,100 @@ router.get('/users', requireAuth, attachTenantContext, async (req, res, next) =>
   } catch (e) { next(e); }
 });
 
+
+// ===== EDIT MESSAGE =====
+router.patch('/messages/:id', requireAuth, attachTenantContext, async (req, res, next) => {
+  try {
+    const body = String(req.body?.body || '').trim().slice(0, 2000);
+    if (!body) return res.status(400).json({ status: 'error', message: 'body required' });
+    const result = await req.runWithTenant(async (q) => {
+      const m = await q('SELECT author_id, channel FROM messages WHERE id = $1 AND tenant_id = $2', [req.params.id, req.tenantId]);
+      if (m.rows.length === 0) return { notFound: true };
+      if (m.rows[0].author_id !== req.user.userId && req.user.role !== 'owner' && req.user.role !== 'admin') {
+        return { forbidden: true };
+      }
+      const r = await q(
+        `UPDATE messages SET body = $1, updated_at = now() WHERE id = $2 RETURNING id, body, channel, created_at, updated_at`,
+        [body, req.params.id]
+      );
+      return { row: r.rows[0], channel: m.rows[0].channel };
+    });
+    if (result.notFound) return res.status(404).json({ status: 'error', message: 'Message not found' });
+    if (result.forbidden) return res.status(403).json({ status: 'error', message: 'You can only edit your own messages' });
+    emitToChannel(req.tenantId, result.channel, 'message:edited', result.row);
+    res.status(200).json({ status: 'success', data: result.row });
+  } catch (e) { next(e); }
+});
+
+// ===== DELETE MESSAGE (soft) =====
+router.delete('/messages/:id', requireAuth, attachTenantContext, async (req, res, next) => {
+  try {
+    const result = await req.runWithTenant(async (q) => {
+      const m = await q('SELECT author_id, channel FROM messages WHERE id = $1 AND tenant_id = $2', [req.params.id, req.tenantId]);
+      if (m.rows.length === 0) return { notFound: true };
+      if (m.rows[0].author_id !== req.user.userId && req.user.role !== 'owner' && req.user.role !== 'admin') {
+        return { forbidden: true };
+      }
+      await q(`UPDATE messages SET body = '[deleted]', updated_at = now() WHERE id = $1`, [req.params.id]);
+      return { channel: m.rows[0].channel };
+    });
+    if (result.notFound) return res.status(404).json({ status: 'error', message: 'Message not found' });
+    if (result.forbidden) return res.status(403).json({ status: 'error', message: 'You can only delete your own messages' });
+    emitToChannel(req.tenantId, result.channel, 'message:deleted', { id: req.params.id });
+    res.status(200).json({ status: 'success' });
+  } catch (e) { next(e); }
+});
+
+// ===== EDIT DM =====
+router.patch('/conversations/:id/messages/:messageId', requireAuth, attachTenantContext, async (req, res, next) => {
+  try {
+    const body = String(req.body?.body || '').trim().slice(0, 2000);
+    if (!body) return res.status(400).json({ status: 'error', message: 'body required' });
+    const result = await req.runWithTenant(async (q) => {
+      const m = await q('SELECT dm.author_id FROM direct_messages dm JOIN conversations c ON c.id = dm.conversation_id WHERE dm.id = $1 AND c.tenant_id = $2 AND (c.user_a_id = $3 OR c.user_b_id = $3)', [req.params.messageId, req.tenantId, req.user.userId]);
+      if (m.rows.length === 0) return { notFound: true };
+      if (m.rows[0].author_id !== req.user.userId && req.user.role !== 'owner' && req.user.role !== 'admin') {
+        return { forbidden: true };
+      }
+      const r = await q(`UPDATE direct_messages SET body = $1 WHERE id = $2 RETURNING id, body, created_at`, [body, req.params.messageId]);
+      return { row: r.rows[0], convId: req.params.id };
+    });
+    if (result.notFound) return res.status(404).json({ status: 'error', message: 'Message not found' });
+    if (result.forbidden) return res.status(403).json({ status: 'error', message: 'You can only edit your own messages' });
+    const conv = await req.runWithTenant(async (q) => (await q('SELECT user_a_id, user_b_id FROM conversations WHERE id = $1', [req.params.id])).rows[0]);
+    if (conv) {
+      emitToUser(req.tenantId, conv.user_a_id, 'dm:edited', { conversationId: req.params.id, message: result.row });
+      emitToUser(req.tenantId, conv.user_b_id, 'dm:edited', { conversationId: req.params.id, message: result.row });
+    }
+    res.status(200).json({ status: 'success', data: result.row });
+  } catch (e) { next(e); }
+});
+
+// ===== DELETE DM =====
+router.delete('/conversations/:id/messages/:messageId', requireAuth, attachTenantContext, async (req, res, next) => {
+  try {
+    const result = await req.runWithTenant(async (q) => {
+      const m = await q('SELECT dm.author_id FROM direct_messages dm JOIN conversations c ON c.id = dm.conversation_id WHERE dm.id = $1 AND c.tenant_id = $2 AND (c.user_a_id = $3 OR c.user_b_id = $3)', [req.params.messageId, req.tenantId, req.user.userId]);
+      if (m.rows.length === 0) return { notFound: true };
+      if (m.rows[0].author_id !== req.user.userId && req.user.role !== 'owner' && req.user.role !== 'admin') {
+        return { forbidden: true };
+      }
+      await q(`UPDATE direct_messages SET body = '[deleted]' WHERE id = $1`, [req.params.messageId]);
+      return { convId: req.params.id };
+    });
+    if (result.notFound) return res.status(404).json({ status: 'error', message: 'Message not found' });
+    if (result.forbidden) return res.status(403).json({ status: 'error', message: 'You can only delete your own messages' });
+    const conv = await req.runWithTenant(async (q) => (await q('SELECT user_a_id, user_b_id FROM conversations WHERE id = $1', [req.params.id])).rows[0]);
+    if (conv) {
+      emitToUser(req.tenantId, conv.user_a_id, 'dm:deleted', { conversationId: req.params.id, id: req.params.messageId });
+      emitToUser(req.tenantId, conv.user_b_id, 'dm:deleted', { conversationId: req.params.id, id: req.params.messageId });
+    }
+    res.status(200).json({ status: 'success' });
+  } catch (e) { next(e); }
+});
+
 export default router;
+
 
 
 
