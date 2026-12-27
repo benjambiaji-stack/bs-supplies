@@ -10,7 +10,7 @@ export function connectSocket() {
   socket = io(window.location.origin, {
     path: '/socket.io',
     auth: { token },
-    transports: ['websocket', 'polling'],
+    transports: ['polling'],  // websocket upgrade blocked by Cloudflare on Render — polling works
     reconnection: true,
     reconnectionAttempts: 10,
     reconnectionDelay: 2000,

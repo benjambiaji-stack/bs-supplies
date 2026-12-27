@@ -1,9 +1,24 @@
-﻿import { useState } from 'react';
+﻿import { useState, useEffect, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Send } from 'lucide-react';
 import { api } from '../lib/api';
 import { useBranch } from '../context/BranchContext';
+import { connectSocket } from '../lib/socket';
+
+function useChatSocket(onEvent) {
+  useEffect(() => {
+    const s = connectSocket();
+    if (!s) return;
+    const handler = (payload) => onEvent(payload);
+    s.on('message:new', handler);
+    s.on('dm:new', handler);
+    return () => {
+      s.off('message:new', handler);
+      s.off('dm:new', handler);
+    };
+  }, [onEvent]);
+}
 
 export default function ChatPage() {
   const { t } = useTranslation();
@@ -37,16 +52,41 @@ function MessagesTab({ channel }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [body, setBody] = useState('');
+
   const q = useQuery({
     queryKey: ['messages', channel],
     queryFn: async () => (await api(`/chat/messages?channel=${channel}`)).data,
-    refetchInterval: 5000,
   });
+
+  useChatSocket(useCallback((payload) => {
+    if (payload?.channel === channel) {
+      qc.invalidateQueries({ queryKey: ['messages', channel] });
+    }
+  }, [channel, qc]));
+
+  useEffect(() => {
+    const s = connectSocket();
+    if (!s) return;
+    const join = () => s.emit('chat:join', channel);
+    if (s.connected) join();
+    s.on('connect', join);
+    return () => {
+      s.off('connect', join);
+      if (s.connected) s.emit('chat:leave', channel);
+    };
+  }, [channel]);
+
   const send = useMutation({
     mutationFn: (payload) => api('/chat/messages', { method: 'POST', body: JSON.stringify(payload) }),
     onSuccess: () => { setBody(''); qc.invalidateQueries({ queryKey: ['messages', channel] }); },
   });
-  const submit = (e) => { e.preventDefault(); if (!body.trim()) return; send.mutate({ body: body.trim(), channel }); };
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!body.trim()) return;
+    send.mutate({ body: body.trim(), channel });
+  };
+
   return (
     <div className="bg-white border border-slate-200 rounded-lg flex flex-col h-[60vh]">
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
@@ -106,19 +146,31 @@ function DmsTab() {
   const convs = useQuery({
     queryKey: ['conversations'],
     queryFn: async () => (await api('/chat/conversations')).data,
-    refetchInterval: 5000,
   });
+
   const msgs = useQuery({
     queryKey: ['dm-messages', selected],
     queryFn: async () => selected ? (await api(`/chat/conversations/${selected}/messages`)).data : [],
     enabled: !!selected,
-    refetchInterval: 5000,
   });
+
+  useChatSocket(useCallback((payload) => {
+    qc.invalidateQueries({ queryKey: ['conversations'] });
+    if (payload?.conversationId && payload.conversationId === selected) {
+      qc.invalidateQueries({ queryKey: ['dm-messages', selected] });
+    }
+  }, [selected, qc]));
+
   const send = useMutation({
     mutationFn: (payload) => api(`/chat/conversations/${selected}/messages`, { method: 'POST', body: JSON.stringify(payload) }),
     onSuccess: () => { setBody(''); qc.invalidateQueries({ queryKey: ['dm-messages', selected] }); qc.invalidateQueries({ queryKey: ['conversations'] }); },
   });
-  const submit = (e) => { e.preventDefault(); if (!body.trim() || !selected) return; send.mutate({ body: body.trim() }); };
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!body.trim() || !selected) return;
+    send.mutate({ body: body.trim() });
+  };
 
   return (
     <div className="space-y-2">
@@ -189,16 +241,21 @@ function AnnouncementsTab() {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+
   const q = useQuery({ queryKey: ['announcements'], queryFn: async () => (await api('/chat/announcements')).data });
+
   const create = useMutation({
     mutationFn: (payload) => api('/chat/announcements', { method: 'POST', body: JSON.stringify(payload) }),
     onSuccess: () => { setOpen(false); setTitle(''); setBody(''); qc.invalidateQueries({ queryKey: ['announcements'] }); },
   });
+
   const markRead = useMutation({
     mutationFn: (id) => api(`/chat/announcements/${id}/read`, { method: 'POST' }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['announcements'] }),
   });
+
   const submit = (e) => { e.preventDefault(); create.mutate({ title: title.trim(), body: body.trim(), isPinned: false }); };
+
   return (
     <div className="space-y-3">
       <div className="flex justify-end">
