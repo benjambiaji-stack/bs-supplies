@@ -27,6 +27,7 @@ Index of completed milestones for BS Supplies Business Management System.
 | 15 | Stock adjustments | Complete | 2026-12-04 |
 | 16 | Production features + hosting | Complete | 2026-12-04 |
 | P1-SM3 | Monitoring + health check | Complete | 2026-12-05 |
+| 17 | Communication part 1 (announcements + general discussion) | Complete | 2026-12-27 |
 
 Each milestone file records:
 - Objective
@@ -35,6 +36,7 @@ Each milestone file records:
 - Known issues
 - Rollback steps
 - What the next milestone will do
+
 
 
 
