@@ -1,53 +1,52 @@
 ﻿import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Send } from 'lucide-react';
+import { Send, MessageSquare } from 'lucide-react';
 import { api } from '../lib/api';
+import { useBranch } from '../context/BranchContext';
 
 export default function ChatPage() {
   const { t } = useTranslation();
   const [tab, setTab] = useState('messages');
-
+  const tabs = [
+    { key: 'messages', label: t('chat.general') },
+    { key: 'branch', label: t('chat.branch') },
+    { key: 'dms', label: t('chat.dms') },
+    { key: 'announcements', label: t('chat.announcements') },
+  ];
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold text-slate-800">{t('chat.title')}</h1>
-      <div className="flex gap-2 border-b border-slate-200">
-        <button onClick={() => setTab('messages')}
-          className={`px-4 py-2 text-sm ${tab === 'messages' ? 'border-b-2 border-slate-900 font-medium' : 'text-slate-500'}`}>
-          {t('chat.general')}
-        </button>
-        <button onClick={() => setTab('announcements')}
-          className={`px-4 py-2 text-sm ${tab === 'announcements' ? 'border-b-2 border-slate-900 font-medium' : 'text-slate-500'}`}>
-          {t('chat.announcements')}
-        </button>
+      <div className="flex gap-2 border-b border-slate-200 overflow-x-auto">
+        {tabs.map((x) => (
+          <button key={x.key} onClick={() => setTab(x.key)}
+            className={`px-4 py-2 text-sm whitespace-nowrap ${tab === x.key ? 'border-b-2 border-slate-900 font-medium' : 'text-slate-500'}`}>
+            {x.label}
+          </button>
+        ))}
       </div>
-      {tab === 'messages' ? <MessagesTab /> : <AnnouncementsTab />}
+      {tab === 'messages' && <MessagesTab channel="general" />}
+      {tab === 'branch' && <BranchTab />}
+      {tab === 'dms' && <DmsTab />}
+      {tab === 'announcements' && <AnnouncementsTab />}
     </div>
   );
 }
 
-function MessagesTab() {
+function MessagesTab({ channel }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [body, setBody] = useState('');
-
   const q = useQuery({
-    queryKey: ['messages', 'general'],
-    queryFn: async () => (await api('/chat/messages?channel=general')).data,
+    queryKey: ['messages', channel],
+    queryFn: async () => (await api(`/chat/messages?channel=${channel}`)).data,
     refetchInterval: 5000,
   });
-
   const send = useMutation({
     mutationFn: (payload) => api('/chat/messages', { method: 'POST', body: JSON.stringify(payload) }),
-    onSuccess: () => { setBody(''); qc.invalidateQueries({ queryKey: ['messages', 'general'] }); },
+    onSuccess: () => { setBody(''); qc.invalidateQueries({ queryKey: ['messages', channel] }); },
   });
-
-  const submit = (e) => {
-    e.preventDefault();
-    if (!body.trim()) return;
-    send.mutate({ body: body.trim(), channel: 'general' });
-  };
-
+  const submit = (e) => { e.preventDefault(); if (!body.trim()) return; send.mutate({ body: body.trim(), channel }); };
   return (
     <div className="bg-white border border-slate-200 rounded-lg flex flex-col h-[60vh]">
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
@@ -70,33 +69,101 @@ function MessagesTab() {
   );
 }
 
+function BranchTab() {
+  const { t } = useTranslation();
+  const { branches, branchId } = useBranch();
+  const [selectedBranch, setSelectedBranch] = useState(branchId || (branches[0]?.id || ''));
+  const channel = selectedBranch ? `branch:${selectedBranch}` : null;
+  return (
+    <div className="space-y-2">
+      <select value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)}
+        className="border border-slate-300 rounded-md px-3 py-2 text-sm">
+        {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+      </select>
+      {channel ? <MessagesTab channel={channel} /> : <div className="text-sm text-slate-500">{t('chat.noBranches')}</div>}
+    </div>
+  );
+}
+
+function DmsTab() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [selected, setSelected] = useState(null);
+  const [body, setBody] = useState('');
+  const convs = useQuery({
+    queryKey: ['conversations'],
+    queryFn: async () => (await api('/chat/conversations')).data,
+    refetchInterval: 5000,
+  });
+  const msgs = useQuery({
+    queryKey: ['dm-messages', selected],
+    queryFn: async () => selected ? (await api(`/chat/conversations/${selected}/messages`)).data : [],
+    enabled: !!selected,
+    refetchInterval: 5000,
+  });
+  const send = useMutation({
+    mutationFn: (payload) => api(`/chat/conversations/${selected}/messages`, { method: 'POST', body: JSON.stringify(payload) }),
+    onSuccess: () => { setBody(''); qc.invalidateQueries({ queryKey: ['dm-messages', selected] }); qc.invalidateQueries({ queryKey: ['conversations'] }); },
+  });
+  const submit = (e) => { e.preventDefault(); if (!body.trim() || !selected) return; send.mutate({ body: body.trim() }); };
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-3">
+      <div className="bg-white border border-slate-200 rounded-lg overflow-y-auto max-h-[60vh]">
+        {(convs.data || []).length === 0 && <div className="p-3 text-sm text-slate-500">{t('chat.noConversations')}</div>}
+        {(convs.data || []).map((c) => (
+          <button key={c.id} onClick={() => setSelected(c.id)}
+            className={`w-full text-left px-3 py-2 text-sm border-b border-slate-100 ${selected === c.id ? 'bg-slate-100' : 'hover:bg-slate-50'}`}>
+            <div className="flex items-center justify-between">
+              <span>{c.other_name || c.other_email}</span>
+              {c.unread > 0 && <span className="bg-blue-600 text-white rounded-full px-2 text-xs">{c.unread}</span>}
+            </div>
+            <div className="text-xs text-slate-500 truncate">{c.last_message || ''}</div>
+          </button>
+        ))}
+      </div>
+      <div className="bg-white border border-slate-200 rounded-lg flex flex-col h-[60vh]">
+        {!selected ? (
+          <div className="flex-1 flex items-center justify-center text-sm text-slate-500">{t('chat.pickConversation')}</div>
+        ) : (
+          <>
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
+              {(msgs.data || []).map((m) => (
+                <div key={m.id} className="text-sm">
+                  <div className="text-slate-500 text-xs">{m.author_name} · {new Date(m.created_at).toLocaleString()}</div>
+                  <div className="text-slate-800 whitespace-pre-wrap">{m.body}</div>
+                </div>
+              ))}
+            </div>
+            <form onSubmit={submit} className="border-t border-slate-200 p-2 flex gap-2">
+              <input value={body} onChange={(e) => setBody(e.target.value)} placeholder={t('chat.typeMessage')}
+                className="flex-1 border border-slate-300 rounded-md px-3 py-2 text-sm" />
+              <button disabled={send.isPending || !body.trim()} className="bg-slate-900 text-white rounded-md px-3 py-2 disabled:opacity-60">
+                <Send size={16} />
+              </button>
+            </form>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function AnnouncementsTab() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
-
-  const q = useQuery({
-    queryKey: ['announcements'],
-    queryFn: async () => (await api('/chat/announcements')).data,
-  });
-
+  const q = useQuery({ queryKey: ['announcements'], queryFn: async () => (await api('/chat/announcements')).data });
   const create = useMutation({
     mutationFn: (payload) => api('/chat/announcements', { method: 'POST', body: JSON.stringify(payload) }),
     onSuccess: () => { setOpen(false); setTitle(''); setBody(''); qc.invalidateQueries({ queryKey: ['announcements'] }); },
   });
-
   const markRead = useMutation({
     mutationFn: (id) => api(`/chat/announcements/${id}/read`, { method: 'POST' }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['announcements'] }),
   });
-
-  const submit = (e) => {
-    e.preventDefault();
-    create.mutate({ title: title.trim(), body: body.trim(), isPinned: false });
-  };
-
+  const submit = (e) => { e.preventDefault(); create.mutate({ title: title.trim(), body: body.trim(), isPinned: false }); };
   return (
     <div className="space-y-3">
       <div className="flex justify-end">
