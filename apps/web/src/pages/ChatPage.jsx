@@ -1,4 +1,4 @@
-ï»¿import { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Send, MessageSquare } from 'lucide-react';
@@ -53,7 +53,7 @@ function MessagesTab({ channel }) {
         {(q.data || []).length === 0 && <div className="text-sm text-slate-500 text-center py-8">{t('chat.noMessages')}</div>}
         {(q.data || []).map((m) => (
           <div key={m.id} className="text-sm">
-            <div className="text-slate-500 text-xs">{m.author_name} Â· {new Date(m.created_at).toLocaleString()}</div>
+            <div className="text-slate-500 text-xs">{m.author_name} · {new Date(m.created_at).toLocaleString()}</div>
             <div className="text-slate-800 whitespace-pre-wrap">{m.body}</div>
           </div>
         ))}
@@ -90,6 +90,18 @@ function DmsTab() {
   const qc = useQueryClient();
   const [selected, setSelected] = useState(null);
   const [body, setBody] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  const users = useQuery({
+    queryKey: ['chat-users'],
+    queryFn: async () => (await api('/chat/users')).data,
+    enabled: pickerOpen,
+  });
+
+  const start = useMutation({
+    mutationFn: (userId) => api('/chat/conversations', { method: 'POST', body: JSON.stringify({ userId }) }),
+    onSuccess: (res) => { setPickerOpen(false); setSelected(res.data.id); qc.invalidateQueries({ queryKey: ['conversations'] }); },
+  });
   const convs = useQuery({
     queryKey: ['conversations'],
     queryFn: async () => (await api('/chat/conversations')).data,
@@ -107,7 +119,11 @@ function DmsTab() {
   });
   const submit = (e) => { e.preventDefault(); if (!body.trim() || !selected) return; send.mutate({ body: body.trim() }); };
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-3">
+    <div className="space-y-2">
+      <div className="flex justify-end">
+        <button onClick={() => setPickerOpen(true)} className="bg-slate-900 text-white text-sm px-3 py-2 rounded-md">+ {t('chat.newMessage')}</button>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-3">
       <div className="bg-white border border-slate-200 rounded-lg overflow-y-auto max-h-[60vh]">
         {(convs.data || []).length === 0 && <div className="p-3 text-sm text-slate-500">{t('chat.noConversations')}</div>}
         {(convs.data || []).map((c) => (
@@ -129,7 +145,7 @@ function DmsTab() {
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {(msgs.data || []).map((m) => (
                 <div key={m.id} className="text-sm">
-                  <div className="text-slate-500 text-xs">{m.author_name} Â· {new Date(m.created_at).toLocaleString()}</div>
+                  <div className="text-slate-500 text-xs">{m.author_name} · {new Date(m.created_at).toLocaleString()}</div>
                   <div className="text-slate-800 whitespace-pre-wrap">{m.body}</div>
                 </div>
               ))}
@@ -144,6 +160,21 @@ function DmsTab() {
           </>
         )}
       </div>
+      </div>
+      {pickerOpen && (
+        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50" onClick={() => setPickerOpen(false)}>
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm bg-white rounded-lg p-4 space-y-2 max-h-[60vh] overflow-y-auto">
+            <h2 className="font-semibold text-slate-800">{t('chat.newMessage')}</h2>
+            {(users.data || []).length === 0 && <div className="text-sm text-slate-500">{t('chat.noUsers')}</div>}
+            {(users.data || []).map((u) => (
+              <button key={u.id} onClick={() => start.mutate(u.id)}
+                className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 border-b border-slate-100">
+                {u.name} <span className="text-slate-400 text-xs">{u.email}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -174,8 +205,8 @@ function AnnouncementsTab() {
         <div key={a.id} className={`bg-white border rounded-lg p-4 ${a.is_read ? 'border-slate-200' : 'border-blue-300'}`}>
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="font-semibold text-slate-800">{a.is_pinned && 'ðŸ“Œ '}{a.title}</div>
-              <div className="text-xs text-slate-500">{a.author_name} Â· {new Date(a.created_at).toLocaleString()} Â· {t('chat.readBy')} {a.read_count}</div>
+              <div className="font-semibold text-slate-800">{a.is_pinned && '?? '}{a.title}</div>
+              <div className="text-xs text-slate-500">{a.author_name} · {new Date(a.created_at).toLocaleString()} · {t('chat.readBy')} {a.read_count}</div>
             </div>
             {!a.is_read && <button onClick={() => markRead.mutate(a.id)} className="text-xs text-blue-600 hover:underline">{t('chat.markRead')}</button>}
           </div>
@@ -202,3 +233,4 @@ function AnnouncementsTab() {
     </div>
   );
 }
+

@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, Users, Package, Layers, Warehouse, Building2, ShoppingCart, BarChart3, FileText, Settings, Shield, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useBranch } from '../../context/BranchContext';
+import { useUnread } from '../../context/UnreadContext';
 
 const items = [
   { to: '/dashboard', key: 'nav.dashboard', Icon: LayoutDashboard },
@@ -21,6 +22,7 @@ const items = [
 export default function Sidebar() {
   const { t } = useTranslation();
   const { branchId, branches } = useBranch();
+  const { unread } = useUnread();
   const activeBranch = (branches || []).find(b => b.id === branchId);
   const branchLogo = activeBranch?.logo_url || null;
 
@@ -47,4 +49,5 @@ export default function Sidebar() {
     </aside>
   );
 }
+
 

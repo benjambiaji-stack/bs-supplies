@@ -283,5 +283,23 @@ router.get('/unread', requireAuth, attachTenantContext, async (req, res, next) =
   } catch (e) { next(e); }
 });
 
+
+// ===== USERS FOR DM PICKER =====
+router.get('/users', requireAuth, attachTenantContext, async (req, res, next) => {
+  try {
+    const rows = await req.runWithTenant(async (q) => {
+      const r = await q(
+        `SELECT id, first_name || ' ' || last_name AS name, email
+           FROM users WHERE tenant_id = $1 AND is_active = true AND id <> $2
+          ORDER BY first_name, last_name`,
+        [req.tenantId, req.user.userId]
+      );
+      return r.rows;
+    });
+    res.status(200).json({ status: 'success', data: rows });
+  } catch (e) { next(e); }
+});
+
 export default router;
+
 

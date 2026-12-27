@@ -215,7 +215,7 @@
     "permissions": "Permissions",
     "note": "Owner always has all permissions. Changes apply on the user's next request."
   },
-  "chat": { "title": "Communication", "general": "General Discussion", "branch": "Branch Discussion", "dms": "Direct Messages", "noBranches": "No branches", "noConversations": "No conversations yet", "pickConversation": "Pick a conversation", "announcements": "Announcements", "noMessages": "No messages yet", "typeMessage": "Type a message…", "newAnnouncement": "New announcement", "announcementTitle": "Title", "announcementBody": "Body", "post": "Post", "posting": "Posting…", "readBy": "read by", "markRead": "Mark read", "noAnnouncements": "No announcements yet" }, "stock": {
+  "chat": { "title": "Communication", "general": "General Discussion", "branch": "Branch Discussion", "dms": "Direct Messages", "noBranches": "No branches", "noConversations": "No conversations yet", "pickConversation": "Pick a conversation", "newMessage": "New message", "noUsers": "No users to DM", "announcements": "Announcements", "noMessages": "No messages yet", "typeMessage": "Type a message…", "newAnnouncement": "New announcement", "announcementTitle": "Title", "announcementBody": "Body", "post": "Post", "posting": "Posting…", "readBy": "read by", "markRead": "Mark read", "noAnnouncements": "No announcements yet" }, "stock": {
     "title": "Stock",
     "adjust": "Adjust stock",
     "product": "Product",
@@ -243,6 +243,7 @@
     "typeDamage": "Damage"
   }
 }
+
 
 
 
