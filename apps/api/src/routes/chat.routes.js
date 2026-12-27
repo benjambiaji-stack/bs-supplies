@@ -4,6 +4,7 @@ import { requireAuth } from '../middleware/auth.middleware.js';
 import { requireAdmin } from '../middleware/role.middleware.js';
 import { attachTenantContext } from '../middleware/tenant-context.middleware.js';
 import { logAudit } from '../services/audit.service.js';
+import { emitToChannel, emitToUser } from '../config/socket.js';
 
 const router = Router();
 
@@ -301,5 +302,7 @@ router.get('/users', requireAuth, attachTenantContext, async (req, res, next) =>
 });
 
 export default router;
+
+
 
 
