@@ -1,7 +1,7 @@
 {
   "app": { "name": "BS Supplies" },
   "nav": { "dashboard": "Dashboard", "users": "Users", "categories": "Categories",
-    "stock": "Stock", "branches": "Branches", "roles": "Roles", "roles": "Roles", "products": "Products", "sales": "Sales", "reports": "Reports", "audit": "Audit Logs", "settings": "Settings" },
+    "stock": "Stock", "branches": "Branches", "roles": "Roles", "roles": "Roles", "products": "Products", "sales": "Sales", "reports": "Reports", "audit": "Audit Logs", "settings": "Settings", "chat": "Chat" },
   "auth": {
     "login": "Sign in",
     "logout": "Sign out",
@@ -215,7 +215,7 @@
     "permissions": "Permissions",
     "note": "Owner always has all permissions. Changes apply on the user's next request."
   },
-  "stock": {
+  "chat": { "title": "Communication", "general": "General Discussion", "announcements": "Announcements", "noMessages": "No messages yet", "typeMessage": "Type a message…", "newAnnouncement": "New announcement", "announcementTitle": "Title", "announcementBody": "Body", "post": "Post", "posting": "Posting…", "readBy": "read by", "markRead": "Mark read", "noAnnouncements": "No announcements yet" }, "stock": {
     "title": "Stock",
     "adjust": "Adjust stock",
     "product": "Product",
@@ -243,6 +243,7 @@
     "typeDamage": "Damage"
   }
 }
+
 
 
 

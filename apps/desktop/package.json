@@ -1,12 +1,32 @@
 {
   "name": "@bs-supplies/desktop",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "BS Supplies Desktop App",
+  "author": "BS Supplies",
   "private": true,
   "main": "src/main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "build": "electron-builder --win nsis"
   },
   "devDependencies": {
-    "electron": "^29.1.0"
+    "electron": "29.1.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.bssupplies.desktop",
+    "productName": "BS Supplies",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
   }
 }

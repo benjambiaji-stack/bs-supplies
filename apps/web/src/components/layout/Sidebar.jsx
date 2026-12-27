@@ -1,5 +1,5 @@
-﻿import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, Package, Layers, Warehouse, Building2, ShoppingCart, BarChart3, FileText, Settings, Shield } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
+import { LayoutDashboard, Users, Package, Layers, Warehouse, Building2, ShoppingCart, BarChart3, FileText, Settings, Shield, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useBranch } from '../../context/BranchContext';
 
@@ -14,6 +14,7 @@ const items = [
   { to: '/sales', key: 'nav.sales', Icon: ShoppingCart },
   { to: '/reports', key: 'nav.reports', Icon: BarChart3 },
   { to: '/audit', key: 'nav.audit', Icon: FileText },
+  { to: '/chat', key: 'nav.chat', Icon: MessageSquare },
   { to: '/settings', key: 'nav.settings', Icon: Settings },
 ];
 
@@ -46,3 +47,4 @@ export default function Sidebar() {
     </aside>
   );
 }
+
