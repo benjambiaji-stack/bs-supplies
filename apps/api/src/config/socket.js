@@ -1,4 +1,4 @@
-﻿import { Server } from 'socket.io';
+import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import env from './env.js';
 import { withTenantContext } from './tenant-db.js';
@@ -13,7 +13,7 @@ export function initSocket(httpServer) {
     },
   });
 
-  // Auth middleware — same JWT as REST
+  // Auth middleware � same JWT as REST
   io.use((socket, next) => {
     const token = socket.handshake.auth?.token;
     if (!token) return next(new Error('missing_token'));
@@ -57,3 +57,5 @@ export function emitToUser(tenantId, userId, event, payload) {
   if (!io) return;
   io.to(`user:${userId}`).emit(event, payload);
 }
+
+
