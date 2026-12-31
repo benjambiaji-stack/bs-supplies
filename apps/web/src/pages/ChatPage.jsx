@@ -241,7 +241,7 @@ function DmsTab() {
   const qc = useQueryClient();
   const [selected, setSelected] = useState(null);
   const [body, setBody] = useState('');
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [userPickerOpen, setUserPickerOpen] = useState(false);
   const bottomRef = useRef(null);
   const scrollRef = useRef(null);
   const wasNearBottom = useRef(true);
@@ -307,7 +307,7 @@ function DmsTab() {
   return (
     <div className="space-y-2">
       <div className="flex justify-end">
-        <button onClick={() => setPickerOpen(true)}
+        <button onClick={() => setUserPickerOpen(true)}
           className="bg-slate-900 text-white text-sm px-3 py-2 rounded-md">
           + {t('chat.newMessage')}
         </button>
@@ -350,7 +350,7 @@ function DmsTab() {
                   className="text-slate-500 hover:text-slate-900 px-2">
                   <Smile size={18} />
                 </button>
-                {pickerOpen && (
+                {userPickerOpen && (
                   <div className="absolute bottom-full left-2 mb-2 z-50">
                     <Picker data={emojiData} onEmojiSelect={addEmoji} onClose={() => setPickerOpen(false)} theme="light" />
                   </div>
@@ -366,8 +366,8 @@ function DmsTab() {
           )}
         </div>
       </div>
-      {pickerOpen && (
-        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50" onClick={() => setPickerOpen(false)}>
+      {userPickerOpen && (
+        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50" onClick={() => setUserPickerOpen(false)}>
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm bg-white rounded-lg p-4 space-y-2 max-h-[60vh] overflow-y-auto">
             <h2 className="font-semibold text-slate-800">{t('chat.newMessage')}</h2>
             {(users.data || []).length === 0 && <div className="text-sm text-slate-500">{t('chat.noUsers')}</div>}

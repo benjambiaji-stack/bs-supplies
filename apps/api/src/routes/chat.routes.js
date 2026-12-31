@@ -82,7 +82,7 @@ router.get('/messages', requireAuth, attachTenantContext, async (req, res, next)
     const channel = req.query.channel || 'general';
     const rows = await req.runWithTenant(async (q) => {
       const r = await q(
-        `SELECT m.id, m.body, m.channel, m.created_at,
+        `SELECT m.id, m.body, m.channel, m.author_id, m.created_at,
                 u.first_name || ' ' || u.last_name AS author_name,
                 u.email AS author_email
            FROM messages m JOIN users u ON m.author_id = u.id
@@ -116,7 +116,7 @@ router.post('/messages', requireAuth, attachTenantContext, async (req, res, next
 
 
 // ===== BRANCH CHANNELS (reuse messages) =====
-// channel = 'branch:<branchId>' — scope: user must have access to that branch or be owner/admin
+// channel = 'branch:<branchId>' ï¿½ scope: user must have access to that branch or be owner/admin
 router.post('/channel/read', requireAuth, attachTenantContext, async (req, res, next) => {
   try {
     const channel = String(req.body?.channel || '').slice(0, 100);

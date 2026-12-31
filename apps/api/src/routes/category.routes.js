@@ -1,4 +1,4 @@
-ï»¿import { Router } from 'express';
+import { Router } from 'express';
 import { createCategorySchema } from '../validators/category.validator.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { requireAdmin } from '../middleware/role.middleware.js';
@@ -46,4 +46,26 @@ router.post('/', requireAuth, requireAdmin, attachTenantContext, async (req, res
   } catch (error) { next(error); }
 });
 
+
+router.delete('/:id', requireAuth, requireAdmin, attachTenantContext, async (req, res, next) => {
+  try {
+    const result = await req.runWithTenant(async (q) => {
+      const cat = await q('SELECT id, name FROM categories WHERE id = $1 AND tenant_id = $2', [req.params.id, req.tenantId]);
+      if (cat.rows.length === 0) return { notFound: true };
+      // Products reference category_id with ON DELETE SET NULL — products keep, category removed
+      await q('DELETE FROM categories WHERE id = $1 AND tenant_id = $2', [req.params.id, req.tenantId]);
+      return { before: cat.rows[0] };
+    });
+    if (result.notFound) return res.status(404).json({ status: 'error', message: 'Category not found' });
+    await logAudit({
+      tenantId: req.tenantId, userId: req.user.userId,
+      action: 'category.deleted', entityType: 'category', entityId: req.params.id,
+      beforeData: result.before, afterData: null,
+      ipAddress: req.ip, userAgent: req.headers['user-agent'], requestId: req.id,
+    });
+    res.status(200).json({ status: 'success', message: 'Category deleted' });
+  } catch (e) { next(e); }
+});
+
 export default router;
+
