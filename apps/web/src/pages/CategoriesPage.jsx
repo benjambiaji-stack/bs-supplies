@@ -1,7 +1,7 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
 
 export default function CategoriesPage() {
@@ -38,17 +38,21 @@ export default function CategoriesPage() {
                 <th className="text-left px-3 py-2">{t('categories.name')}</th>
                 <th className="text-left px-3 py-2">{t('categories.description')}</th>
                 <th className="text-left px-3 py-2">{t('products.active')}</th>
+                <th className="px-3 py-2"></th>
               </tr>
             </thead>
             <tbody>
               {list.data.length === 0 && (
-                <tr><td colSpan={3} className="px-3 py-4 text-slate-500">{t('categories.empty')}</td></tr>
+                <tr><td colSpan={4} className="px-3 py-4 text-slate-500">{t('categories.empty')}</td></tr>
               )}
               {list.data.map((c) => (
                 <tr key={c.id} className="border-t border-slate-100">
                   <td className="px-3 py-2">{c.name}</td>
                   <td className="px-3 py-2 text-slate-600">{c.description || t('products.none')}</td>
                   <td className="px-3 py-2">{c.is_active ? t('products.active') : t('products.inactive')}</td>
+                  <td className="px-3 py-2 text-right">
+                    <button onClick={() => { if (confirm('Delete category?')) del.mutate(c.id); }} className="text-slate-500 hover:text-red-600"><Trash2 size={14} /></button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -92,3 +96,4 @@ function CategoryDialog({ busy, error, onCancel, onSubmit }) {
     </div>
   );
 }
+

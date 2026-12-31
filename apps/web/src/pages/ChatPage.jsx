@@ -249,12 +249,12 @@ function DmsTab() {
   const users = useQuery({
     queryKey: ['chat-users'],
     queryFn: async () => (await api('/chat/users')).data,
-    enabled: pickerOpen,
+    enabled: userPickerOpen,
   });
 
   const start = useMutation({
     mutationFn: (userId) => api('/chat/conversations', { method: 'POST', body: JSON.stringify({ userId }) }),
-    onSuccess: (res) => { setPickerOpen(false); setSelected(res.data.id); qc.invalidateQueries({ queryKey: ['conversations'] }); },
+    onSuccess: (res) => { setUserPickerOpen(false); setSelected(res.data.id); qc.invalidateQueries({ queryKey: ['conversations'] }); },
   });
 
   const convs = useQuery({ queryKey: ['conversations'], queryFn: async () => (await api('/chat/conversations')).data });
