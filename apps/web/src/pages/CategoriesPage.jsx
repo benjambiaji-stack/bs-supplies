@@ -3,11 +3,16 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
+import { can } from '../lib/roles';
 
 export default function CategoriesPage() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const { user } = useAuth();
+  const canCreate = can.categories.create(user?.role);
+  const canDelete = can.categories.delete(user?.role);
 
   const list = useQuery({
     queryKey: ['categories'],
@@ -23,9 +28,9 @@ export default function CategoriesPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold text-slate-800">{t('categories.title')}</h1>
-        <button onClick={() => setOpen(true)} className="flex items-center gap-2 bg-slate-900 text-white text-sm px-3 py-2 rounded-md">
+        {canCreate && <button onClick={() => setOpen(true)} className="flex items-center gap-2 bg-slate-900 text-white text-sm px-3 py-2 rounded-md">
           <Plus size={16} /> {t('categories.create')}
-        </button>
+        </button>}
       </div>
 
       {list.isLoading && <div className="text-sm text-slate-500">{t('common.loading')}</div>}
@@ -51,7 +56,7 @@ export default function CategoriesPage() {
                   <td className="px-3 py-2 text-slate-600">{c.description || t('products.none')}</td>
                   <td className="px-3 py-2">{c.is_active ? t('products.active') : t('products.inactive')}</td>
                   <td className="px-3 py-2 text-right">
-                    <button onClick={() => { if (confirm('Delete category?')) del.mutate(c.id); }} className="text-slate-500 hover:text-red-600"><Trash2 size={14} /></button>
+                    {canDelete && <button onClick={() => { if (confirm('Delete category?')) del.mutate(c.id); }} className="text-slate-500 hover:text-red-600"><Trash2 size={14} /></button>}
                   </td>
                 </tr>
               ))}
@@ -96,4 +101,5 @@ function CategoryDialog({ busy, error, onCancel, onSubmit }) {
     </div>
   );
 }
+
 

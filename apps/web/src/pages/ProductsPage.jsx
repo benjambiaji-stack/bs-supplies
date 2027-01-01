@@ -1,14 +1,19 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useBranch } from '../context/BranchContext';
+import { useAuth } from '../context/AuthContext';
+import { can } from '../lib/roles';
 
 export default function ProductsPage() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { branchId, branches } = useBranch();
+  const { user } = useAuth();
+  const canCreate = can.products.create(user?.role);
+  const canDelete = can.products.delete(user?.role);
   const [editing, setEditing] = useState(null);
 
   const products = useQuery({
@@ -46,9 +51,9 @@ export default function ProductsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold text-slate-800">{t('products.title')}</h1>
-        <button onClick={() => setEditing({})} className="flex items-center gap-2 bg-slate-900 text-white text-sm px-3 py-2 rounded-md">
+        {canCreate && <button onClick={() => setEditing({})} className="flex items-center gap-2 bg-slate-900 text-white text-sm px-3 py-2 rounded-md">
           <Plus size={16} /> {t('products.create')}
-        </button>
+        </button>}
       </div>
 
       {products.isLoading && <div className="text-sm text-slate-500">{t('common.loading')}</div>}
@@ -78,7 +83,7 @@ export default function ProductsPage() {
                 <tr key={p.id} className="border-t border-slate-100">
                   <td className="px-3 py-2 font-mono text-xs">{p.sku}</td>
                   <td className="px-3 py-2">{p.name}</td>
-                  <td className="px-3 py-2 text-slate-600">{p.branch_name || '—'}</td>
+                  <td className="px-3 py-2 text-slate-600">{p.branch_name || '�'}</td>
                   <td className="px-3 py-2 text-slate-600">{p.category_name || t('products.none')}</td>
                   <td className="px-3 py-2 text-slate-600">{p.brand || t('products.none')}</td>
                   <td className="px-3 py-2 text-right">{p.purchase_price}</td>
@@ -87,7 +92,7 @@ export default function ProductsPage() {
                   <td className="px-3 py-2">{p.is_active ? t('products.active') : t('products.inactive')}</td>
                   <td className="px-3 py-2 text-right flex gap-2 justify-end">
                     <button onClick={() => setEditing(p)} className="text-slate-500 hover:text-slate-900"><Pencil size={14} /></button>
-                    <button onClick={() => onDelete(p)} className="text-slate-500 hover:text-red-600"><Trash2 size={14} /></button>
+                    {canDelete && <button onClick={() => onDelete(p)} className="text-slate-500 hover:text-red-600"><Trash2 size={14} /></button>}
                   </td>
                 </tr>
               ))}
@@ -198,3 +203,4 @@ function ProductDialog({ initial, defaultBranchId, branches, categories, busy, e
     </div>
   );
 }
+
