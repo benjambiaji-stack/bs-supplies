@@ -14,6 +14,7 @@ export default function ProductsPage() {
   const { user } = useAuth();
   const canCreate = can.products.create(user?.role);
   const canDelete = can.products.delete(user?.role);
+  const canEdit = can.products.edit(user?.role);
   const [editing, setEditing] = useState(null);
 
   const products = useQuery({
@@ -91,7 +92,7 @@ export default function ProductsPage() {
                   <td className="px-3 py-2 text-right">{p.stock_quantity}</td>
                   <td className="px-3 py-2">{p.is_active ? t('products.active') : t('products.inactive')}</td>
                   <td className="px-3 py-2 text-right flex gap-2 justify-end">
-                    <button onClick={() => setEditing(p)} className="text-slate-500 hover:text-slate-900"><Pencil size={14} /></button>
+                    {canEdit && <button onClick={() => setEditing(p)} className="text-slate-500 hover:text-slate-900"><Pencil size={14} /></button>}
                     {canDelete && <button onClick={() => onDelete(p)} className="text-slate-500 hover:text-red-600"><Trash2 size={14} /></button>}
                   </td>
                 </tr>
