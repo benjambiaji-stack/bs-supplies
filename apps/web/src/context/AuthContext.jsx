@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { api, setAccessToken, setOnAuthLost, refreshAccessToken } from '../lib/api';
 import { startSalesSync, flushPendingSales } from '../lib/sales-sync';
-import { startSalesSync, flushPendingSales } from '../lib/sales-sync';
 
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
