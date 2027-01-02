@@ -1,5 +1,6 @@
-﻿import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { api, setAccessToken, setOnAuthLost, refreshAccessToken } from '../lib/api';
+import { startSalesSync, flushPendingSales } from '../lib/sales-sync';
 
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
@@ -41,3 +42,4 @@ export function AuthProvider({ children }) {
 
   return <Ctx.Provider value={{ user, booting, login, logout }}>{children}</Ctx.Provider>;
 }
+

@@ -1,4 +1,4 @@
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import { createSale } from '../repositories/sale.repository.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { attachTenantContext } from '../middleware/tenant-context.middleware.js';
@@ -59,7 +59,7 @@ router.get('/:id', requireAuth, attachTenantContext, async (req, res, next) => {
 
 router.post('/', requireAuth, attachTenantContext, async (req, res, next) => {
   try {
-    const { items, paymentMethod, customerName, customerPhone } = req.body;
+    const { items, paymentMethod, customerName, customerPhone, clientId } = req.body;
     if (!items || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ status: 'error', message: 'Sale must contain at least one item' });
     }
@@ -109,3 +109,4 @@ router.post('/', requireAuth, attachTenantContext, async (req, res, next) => {
 });
 
 export default router;
+

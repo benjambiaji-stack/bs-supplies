@@ -189,3 +189,4 @@ function NewSaleDialog({ busy, error, onCancel, onSubmit }) {
   );
 }
 
+
