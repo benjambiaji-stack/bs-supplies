@@ -18,9 +18,33 @@ export default function SalesPage() {
     staleTime: 0
   });
 
-  const create = useMutation({
-    mutationFn: (payload) => api('/sales', { method: 'POST', body: JSON.stringify(payload) }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['sales'] }); qc.invalidateQueries({ queryKey: ['products'] }); setOpen(false); },
+const create = useMutation({
+    mutationFn: async (payload) => {
+      const clientId = (await import('../lib/offline-sales')).genUuid();
+      const full = { ...payload, clientId };
+      if (!navigator.onLine) {
+        const { enqueueSale } = await import('../lib/offline-sales');
+        await enqueueSale({ ...full, queuedAt: new Date().toISOString() });
+        return { queued: true };
+      }
+      try {
+        return await api('/sales', { method: 'POST', body: JSON.stringify(full) });
+      } catch (err) {
+        // If network fails mid-request, queue it
+        if (err.message === 'Failed to fetch' || err.name === 'TypeError') {
+          const { enqueueSale } = await import('../lib/offline-sales');
+          await enqueueSale({ ...full, queuedAt: new Date().toISOString() });
+          return { queued: true };
+        }
+        throw err;
+      }
+    },
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: ['sales'] });
+      qc.invalidateQueries({ queryKey: ['products'] });
+      setOpen(false);
+      if (res.queued) alert('Offline — sale saved locally. Will sync when online.');
+    },
   });
 
   return (

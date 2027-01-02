@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { api, setAccessToken, setOnAuthLost, refreshAccessToken } from '../lib/api';
 import { startSalesSync, flushPendingSales } from '../lib/sales-sync';
+import { startSalesSync, flushPendingSales } from '../lib/sales-sync';
 
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
@@ -17,6 +18,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     setOnAuthLost(() => { setAccessToken(null); setUser(null); });
+    startSalesSync();
     (async () => {
       try {
         await refreshAccessToken();
@@ -37,6 +39,7 @@ export function AuthProvider({ children }) {
     const me = await api('/tenants/me');
     setUser(me.data);
     setBooting(false);
+    flushPendingSales();
     try { const p = (await api('/user-preferences')).data; if (p.language) (await import('../i18n')).default.changeLanguage(p.language); } catch {}
   }, []);
 

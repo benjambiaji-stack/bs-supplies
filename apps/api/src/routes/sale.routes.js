@@ -77,9 +77,20 @@ router.post('/', requireAuth, attachTenantContext, async (req, res, next) => {
       return a.rows[0]?.id || null;
     });
 
+    const existing = clientId
+      ? await req.runWithTenant((q) => q('SELECT * FROM sales WHERE tenant_id = $1 AND client_id = $2', [req.tenantId, clientId]))
+      : { rows: [] };
+    if (existing.rows.length > 0) {
+      return res.status(200).json({ status: 'success', data: existing.rows[0], idempotent: true });
+    }
+    
     const sale = await req.runWithTenant(async (q) => {
       return await createSale(q, req.tenantId, req.user.userId, items, paymentMethod, branchId);
     });
+    if (clientId) {
+      await req.runWithTenant((q) => q('UPDATE sales SET client_id = $1 WHERE id = $2', [clientId, sale.id]));
+    }
+    
 
     if (customerName || customerPhone) {
       await req.runWithTenant(async (q) => {
